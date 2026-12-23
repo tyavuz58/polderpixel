@@ -166,8 +166,8 @@ function buildMill(root: Group): MillHead {
   for (let x = -8; x <= 8; x++)
     for (let z = -8; z <= 8; z++) {
       const d = Math.max(Math.abs(x), Math.abs(z), (Math.abs(x) + Math.abs(z)) * 0.72);
-      if (d > 5 && d <= 8) v.set(x, 5, z, 0x7a5a3e);
-      if (d > 7.2 && d <= 8 && (x + z) % 2 === 0) v.set(x, 6, z, 0xf4f1ea);
+      if (d > 5 && d <= 7) v.set(x, 5, z, 0x7a5a3e);
+      if (d > 6.2 && d <= 7 && (x + z) % 2 === 0) v.set(x, 6, z, 0xf4f1ea);
     }
   for (let y = 17; y < 20; y++) for (let x = -4 + (y - 17); x <= 4 - (y - 17); x++) for (let z = -5; z <= 5; z++) v.set(x, y, z, 0x3a2f2c);
   v.box(-1, 0, 5, 3, 4, 1, 0x2f6b3c).box(-1, 8, 5, 2, 2, 1, 0xffd98a, { glow: 1 });
@@ -182,7 +182,9 @@ function buildMill(root: Group): MillHead {
   }
   g.add(v.mesh());
   const head = millHead(2.6, 11);
-  head.root.position.set(0, 16, 6.6);
+  // De as steekt uit, zodat de wieken vóór de omloop langs draaien (die komt tot z = 7,5).
+  head.root.position.set(0, 16, 8.6);
+  g.add(new Vox(0).free([0, 16, 6.4], [1.6, 1.6, 4], 0x3a2f2c).mesh());
   g.add(head.root);
   root.add(g);
   return head;
@@ -455,7 +457,9 @@ function tower(): World['tower'] extends () => infer R ? R : never {
   v.box(-1, 7, -1, 3, 1, 3, 0x4a3a33).set(0, 8, 0, 0x4a3a33).set(0, 4, 1, 0xffd23f, { glow: 1 });
   g.add(v.mesh());
   const head = millHead(0.9, 3.6);
-  head.root.position.set(0, 6.4, 2.2);
+  // Vóór de brede voet langs (die komt tot z = 2,5).
+  head.root.position.set(0, 6.4, 3.1);
+  g.add(new Vox(0).free([0, 6.4, 2], [0.7, 0.7, 2.2], 0x3a2f2c).mesh());
   g.add(head.root);
   return { root: g, sails: head.sails };
 }

@@ -56,7 +56,7 @@ interface Shot {
   pol: V3;
 }
 const SHOTS: Shot[] = [
-  { world: 'night', spot: SPOT.mill, pos: [6, 9, 48], look: [0, 13, 0], tall: [0, -0.42], wide: [0.46, -0.2], span: 36, pol: [0, 16, 9] },
+  { world: 'night', spot: SPOT.mill, pos: [6, 9, 48], look: [0, 13, 0], tall: [0, -0.42], wide: [0.46, -0.2], span: 36, pol: [0, 16, 11] },
   { world: 'rocketbike', spot: SPOT.canal, pos: [4, 9, 37], look: [0, 6.5, 0], tall: [0, 0.36], wide: [0.3, 0.04], span: 40, pol: [16, 0.4, 11] },
   { world: 'snackbar-tycoon', spot: SPOT.street, pos: [-3, 8.5, 30], look: [-0.5, 7, -4], tall: [0, 0.36], wide: [-0.34, 0], span: 50, pol: [7.5, 4.6, -4] },
   { world: 'polder-guard', spot: SPOT.dike, pos: [3, 17, 38], look: [0, 3.4, 0], tall: [0, 0.4], wide: [0.3, 0.08], span: 40, pol: [-7, 5, -2] },
