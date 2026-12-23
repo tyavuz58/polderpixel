@@ -34,6 +34,32 @@ function tree(v: Vox, x: number, y: number, z: number, c = 0x2f6b3c, h = 3): voi
         if (Math.abs(i) + Math.abs(k) + Math.abs(j - 1.5) < 4.2) v.set(x + i, y + h + j, z + k, c, { sway: 0.05 });
 }
 
+/** Fiets op zijn standaard, van opzij gezien. */
+function bicycle(v: Vox, x: number, y: number, z: number, c: number): void {
+  for (const cx of [-1.3, 1.3]) for (let a = 0; a < 14; a++) v.free([x + cx + Math.cos((a * Math.PI) / 7) * 0.85, y + 0.95 + Math.sin((a * Math.PI) / 7) * 0.85, z], [0.4, 0.4, 0.2], 0x14161f);
+  v.free([x, y + 1.7, z], [2.2, 0.24, 0.24], c).free([x - 0.4, y + 1.1, z], [1.7, 0.24, 0.24], c).free([x - 0.7, y + 1.7, z], [0.24, 1.4, 0.24], c).free([x + 1.15, y + 1.8, z], [0.24, 1.6, 0.24], c);
+  v.free([x - 0.7, y + 2.5, z], [0.9, 0.26, 0.4], 0x2e1c14).free([x + 1.1, y + 2.6, z], [0.3, 0.24, 1.3], 0x14161f);
+}
+function lamp(v: Vox, x: number, y: number, z: number, h = 8): void {
+  v.free([x, y + h / 2, z], [0.5, h, 0.5], 0x2e2a30).free([x, y + 0.4, z], [1, 0.8, 1], 0x2e2a30).free([x, y + h + 0.6, z], [1.4, 1.5, 1.4], 0xffdf9a, { glow: 1 }).free([x, y + h + 1.6, z], [1.9, 0.5, 1.9], 0x2e2a30);
+}
+function tulips(v: Vox, x: number, y: number, z: number, c: number): void {
+  v.free([x, y + 0.5, z], [2.6, 1, 1.4], 0x6b4f3a);
+  for (let i = 0; i < 6; i++) v.free([x - 1 + (i % 3), y + 1.5, z - 0.3 + (i > 2 ? 0.6 : 0)], [0.18, 1.1, 0.18], 0x3e8e41, { sway: 0.25 }).free([x - 1 + (i % 3), y + 2.2, z - 0.3 + (i > 2 ? 0.6 : 0)], [0.6, 0.7, 0.6], c, { sway: 0.25, glow: 0.15 });
+}
+function cow(v: Vox, x: number, y: number, z: number, d = 1): void {
+  v.free([x, y + 1.9, z], [3.4, 1.7, 1.5], 0xf4f1ea).free([x - 0.6, y + 2.1, z], [1.1, 1.4, 1.56], 0x2a2524).free([x + 1.1 * d, y + 2.4, z], [0.7, 0.8, 1.56], 0x2a2524);
+  v.free([x + 2.1 * d, y + 2.6, z], [1.2, 1.1, 1], 0x2a2524).free([x + 2.8 * d, y + 2.4, z], [0.4, 0.6, 0.8], 0xf0b8a8);
+  for (const a of [-1.3, 1.3]) for (const b of [-0.5, 0.5]) v.free([x + a, y + 0.55, z + b], [0.4, 1.1, 0.4], 0xf4f1ea);
+}
+function sheep(v: Vox, x: number, y: number, z: number): void {
+  v.free([x, y + 0.9, z], [1.9, 1.2, 1.2], 0xf4f1ea).free([x + 1.2, y + 1.3, z], [0.6, 0.7, 0.7], 0x3a2f2c).free([x, y + 0.2, z], [1.3, 0.5, 0.8], 0x3a2f2c);
+}
+function fence(v: Vox, x: number, y: number, z: number, n: number): void {
+  for (let i = 0; i <= n; i++) v.free([x + i * 3, y + 0.8, z], [0.35, 1.7, 0.35], 0x8a6a4c);
+  for (const h of [0.6, 1.2]) v.free([x + n * 1.5, y + h, z], [n * 3, 0.22, 0.2], 0xa58058);
+}
+
 export interface MillHead {
   root: Group;
   /** Draait met de wind. */
@@ -205,6 +231,15 @@ function buildCanal(root: Group): Pick<World, 'bike' | 'coins'> {
   v.box(22, -1, -9, 5, 1, 18, 0x8a6a4c).box(21, 0, 8, 1, 7, 1, 0xf4f1ea).box(27, 0, 8, 1, 7, 1, 0xf4f1ea).box(21, 7, 8, 7, 1, 1, 0xf4f1ea);
   for (let k = 0; k < 9; k++) v.free([20 - k * 0.45, 1 + k * 0.95, 9.5], [0.7, 1, 0.7], k % 2 ? 0xf4f1ea : 0xd7262e);
   v.free([20.4, 0.6, 9.5], [1.4, 1.4, 1.4], 0x14161f).free([20.4, 1.7, 9.5], [0.7, 0.7, 0.7], 0xff4030, { glow: 1 });
+  // De kade aan onze kant: fietsen, lantaarns, tulpen en een zandkleurig fietspad.
+  for (let a = -L; a < L; a++) for (let z = 21; z < 27; z++) v.set(a, -1, z, z === 21 || z === 26 ? 0x8b8496 : (a + 60) % 9 < 4 && z === 23 ? 0xf4e6d0 : 0x9a4f4a);
+  // Midden vrij: daar vliegt de fiets.
+  for (const a of [-40, -30, -19, 31, 41]) lamp(v, a, -0.5, 11.5, 6);
+  [0xe2473b, 0x1fb5a8, 0xffc21a, 0x51507e, 0xf4f1ea].forEach((c, i) => { bicycle(v, -33 + i * 4.2, -0.5, 13, c); bicycle(v, 6 + i * 4.2, -0.5, 18.6, c); });
+  [0xe5484d, 0xffc21a, 0xf28cb1, 0xf28c28].forEach((c, i) => { tulips(v, -10 + i * 3.4, -0.5, 13.4, c); tulips(v, -24 + i * 3.4, -0.5, 18.6, c); });
+  for (const a of [-14, 12, 34]) v.free([a, 0.7, 30], [5, 0.4, 1.6], 0x8a6a4c).free([a, 1.6, 30.8], [5, 1.2, 0.3], 0x8a6a4c).free([a - 2, 0, 30], [0.4, 1.2, 1.4], 0x2e2a30).free([a + 2, 0, 30], [0.4, 1.2, 1.4], 0x2e2a30);
+  // Bootjes en een brug van licht op het water.
+  v.box(4, -2, 2, 7, 1, 3, 0xe2473b).box(5, -1, 3, 5, 1, 1, 0x3b2a55).box(-16, -2, 3, 6, 1, 3, 0xf4e6d0).box(-15, -1, 4, 4, 1, 1, 0x4a3a33);
   // Woonboot.
   v.box(-34, -2, -5, 13, 2, 5, 0x2e2a3c).box(-32, 0, -4, 9, 3, 3, 0x1fb5a8).box(-30, 1, -1, 1, 1, 1, 0xffd98a, { glow: 1 }).box(-27, 1, -1, 1, 1, 1, 0xffd98a, { glow: 1 });
   g.add(v.mesh());
@@ -305,7 +340,29 @@ function buildStreet(root: Group): Pick<World, 'people' | 'basket'> {
   const u = 0.62;
   for (const [x, y] of w.cells) v.free([(x - w.width / 2 + 0.5) * u, 16.2 - y * u, -3.2], [u * 0.92, u * 0.92, 0.6], x < 24 ? 0xffc83d : 0xff4fa3, { glow: 1 });
   v.box(-12, 12, -5, 1, 5, 1, 0x2e1c14).box(11, 12, -5, 1, 5, 1, 0x2e1c14);
-  // Lantaarn, fiets, plant en prullenbak.
+  // De tram met zijn rails, een plein met terras, en fietsen.
+  for (const z of [13, 17]) v.free([0, -1.42, z], [80, 0.14, 0.35], 0xb9b4b8);
+  for (let a = -40; a < 40; a += 2) v.free([a, -1.46, 15], [0.9, 0.1, 5.4], 0x3f3236);
+  for (let a = -34; a < -14; a++) for (let y = 0; y < 6; y++) for (let z = 13; z < 18; z++) if (y === 5 || y === 0 || z === 13 || z === 17 || a === -34 || a === -15) {
+    const win = y > 1 && y < 4 && (a + 34) % 4 !== 0;
+    v.set(a, y - 1, z, y === 5 ? 0xf4f1ea : win ? 0xffe2a0 : y === 1 ? 0xf4f1ea : 0x2f5fa8, win ? { glow: 0.9 } : {});
+  }
+  v.box(-29, -2, 13, 3, 1, 5, 0x14161f).box(-21, -2, 13, 3, 1, 5, 0x14161f).box(-25, 5, 15, 1, 2, 1, 0x2e2a30);
+  for (let x = -40; x < 40; x++) for (let z = 21; z < 48; z++) v.set(x, -2, z, z === 21 ? 0xb9aaa0 : ((x >> 1) + (z >> 1)) % 2 ? 0x7d625c : 0x8c6f66);
+  for (const [x, z] of [[-26, 26], [-31, 35], [21, 26], [31, 31], [-21, 38], [22, 40]] as const) {
+    v.free([x, 0, z], [0.4, 3, 0.4], 0x2e2a30).free([x, 1.5, z], [3.2, 0.35, 3.2], 0xa45a2a).free([x + 0.5, 2.1, z], [0.6, 0.9, 0.6], 0xffcf7a, { glow: 1 });
+    v.free([x, 4.4, z], [0.3, 6, 0.3], 0xf4f1ea);
+    for (let k = -2; k <= 2; k++) v.free([x + k * 1.3, 7.2 - Math.abs(k) * 0.35, z], [1.3, 0.5, 6], k % 2 ? 0xfff3d1 : 0xd93a2b, { glow: 0.12 });
+    for (const a of [-2.8, 2.8]) v.free([x + a, -0.6, z], [1.4, 1.8, 1.4], 0x7ed3b2).free([x + a * 1.2, 0.7, z], [0.3, 1.6, 1.4], 0x7ed3b2);
+  }
+  [0x1fb5a8, 0xe2473b, 0xffc21a, 0x8f6fd0].forEach((c, i) => { bicycle(v, 21 + i * 4, -0.5, 2, c); bicycle(v, -37 + i * 4, -1.5, 23, c); });
+  // Voor de snackbar alles laag, anders staat het voor de camera.
+  [0xe5484d, 0xffc21a, 0xf28cb1, 0xf28c28, 0xf4f1ea].forEach((c, i) => { tulips(v, -12 + i * 5, -1.5, 22.6, c); tulips(v, -10 + i * 5, -1.5, 33, c); });
+  for (const [x, z] of [[-9, 27.5], [-2, 29], [6, 27], [1, 38], [-8, 40], [9, 37]] as const) v.free([x, -0.9, z], [0.5, 0.45, 0.9], 0x8d93a6).free([x + 0.1, -0.55, z + 0.4], [0.35, 0.4, 0.35], 0x5c6c74);
+  for (const x of [-32, 33]) lamp(v, x, -1.5, 21.5, 9);
+  tree(v, 34, -1, 40, 0x2c5a3e, 4);
+  tree(v, -34, -1, 34, 0x2c5a3e, 4);
+  // Lantaarn, plant en prullenbak.
   v.box(18, 0, 3, 1, 11, 1, 0x2e2a30).box(17, 11, 2, 3, 2, 3, 0xffdf9a, { glow: 1 });
   v.box(-19, 0, 2, 2, 3, 2, 0x3e5a4a);
   tree(v, -22, 0, 1, 0x2c5a3e, 3);
@@ -356,6 +413,17 @@ function buildDike(root: Group): void {
     v.box(x + 1, 1, z + 4, 1, 2, 1, 0xffd23f, { glow: 1 }).box(x + 4, 1, z + 4, 1, 2, 1, 0xffd23f, { glow: 1 });
   }
   for (const [x, z] of [[-36, 24], [24, 26], [-20, 11], [40, 24]] as const) tree(v, x, 0, z, 0x3e8e41);
+  // Achter de torens: koeien, zandzakken, een hek en een zandpad.
+  for (let x = -44; x < 44; x++) for (let z = 20; z < 23; z++) if ((x + 60) % 14 !== 0) v.set(x, -1, z, (x * 5 + z) % 4 ? 0xe9d8a6 : 0xd8c48c);
+  for (let x = -46; x < 44; x += 14) v.free([x, -0.4, 21], [1.8, 0.4, 3.4], 0x8a6a4c);
+  cow(v, -12, -0.5, 27);
+  cow(v, -5, -0.5, 30, -1);
+  cow(v, 10, -0.5, 28);
+  cow(v, 32, -0.5, 30, -1);
+  for (const [x, z] of [[-29, 28], [-25, 31], [17, 31], [2, 25]] as const) sheep(v, x, -0.5, z);
+  fence(v, -17, -0.5, 24.4, 4);
+  fence(v, 6, -0.5, 24.4, 3);
+  for (const x of [-15, 19]) for (let i = 0; i < 6; i++) v.free([x + (i < 3 ? i * 1.5 : i < 5 ? (i - 2.5) * 1.5 : 1.5), i < 3 ? 0 : i < 5 ? 0.9 : 1.8, 7.6], [1.4, 0.85, 1], i % 2 ? 0xd8c48c : 0xe9d8a6);
   g.add(v.mesh());
   g.position.set(...SPOT.dike);
   root.add(g);
@@ -408,6 +476,13 @@ function buildMist(root: Group): void {
     for (const a of [0, w / 2, w]) v.free([x + a, h / 2, z], [0.4, h, 0.4], pole);
     for (let y = 4; y <= h; y += 6) v.free([x + w / 2, y, z], [w + 1, 0.4, 1.6], pole);
   }
+  // De bouwplaats ervoor: planken, kisten, een kruiwagen en een pad van loopplanken.
+  for (let i = 0; i < 26; i++) v.free([Math.sin(i * 0.35) * 5, -0.35, 44 - i * 2], [7, 0.3, 1.6], i % 3 ? 0xa58f74 : 0x94806a);
+  for (const [x, z] of [[-16, 14], [17, 8], [-19, 32], [20, 27]] as const) {
+    for (const [a, y, b] of [[0, 1, 0], [3.2, 1, 0.4], [1.4, 3.6, 0.2]] as const) v.free([x + a, y, z + b], [2.6, 2.6, 2.6], 0x9c8566).free([x + a, y, z + b + 1.32], [2.6, 0.4, 0.1], 0x7a6750).free([x + a, y, z + b + 1.32], [0.4, 2.6, 0.1], 0x7a6750);
+  }
+  for (const [x, z] of [[-24, 22], [13, 18]] as const) for (let i = 0; i < 4; i++) v.free([x, i * 0.5 - 0.2, z + (i % 2) * 0.4], [9, 0.4, 2.4], i % 2 ? 0xb59c7c : 0xa58f74);
+  for (const [x, z] of [[-9, 24], [10, 34], [-11, 38], [9, 12]] as const) v.free([x, 0.1, z], [1.8, 0.3, 1.8], 0x2e2a30).free([x, 0.9, z], [1.1, 1.4, 1.1], 0xf28c28).free([x, 1.1, z], [1.16, 0.4, 1.16], 0xf4f1ea).free([x, 1.9, z], [0.6, 0.7, 0.6], 0xf28c28);
   // Eén bouwlamp per steiger.
   v.free([-20, 11, -7], [1, 1, 1], 0xffc21a, { glow: 1 }).free([0, 17, -12], [1, 1, 1], 0xffc21a, { glow: 1 }).free([22, 11, -5], [1, 1, 1], 0xffc21a, { glow: 1 });
   g.add(v.mesh());
@@ -436,14 +511,27 @@ function buildFields(root: Group): void {
         }
         v.free([x + 5.4, -1.1, z + 9.6], [10.8, 1, 19.2], color);
         // Vrij uitzicht rond de plekken.
-        if (hits(x - 6, z - 6, x + 18, z + 34)) continue;
+        if (hits(x - 2, z - 2, x + 14, z + 24)) { r(); continue; }
         if (c < 0.1) {
           const tx = x + 5;
           const tz = z + 4 + r() * 10;
           v.free([tx, 0.5, tz], [1, 4, 1], 0x5b4331).free([tx, 4.4, tz], [4.6, 4, 4.6], 0x2f6b3c).free([tx, 6.8, tz], [3, 1.6, 3], 0x397a46);
-        } else if (c < 0.13) {
+        } else if (c < 0.15) {
           v.free([x + 5, 1.4, z + 8], [8, 4, 6], 0xb5573a).free([x + 5, 4.2, z + 8], [9, 2, 5], 0x4a3a33).free([x + 5, 5.8, z + 8], [8, 1.4, 2.4], 0x4a3a33).free([x + 3, 1.6, z + 11.1], [1.2, 1.4, 0.2], 0xffd98a, { glow: 1 });
-        } else if (c > 0.5 && c < 0.56) for (let k = 0; k < 3; k++) v.free([x + 2 + k * 3, 0.2, z + 5 + r() * 9], [1.8, 1.4, 1.1], k ? 0xf4f1ea : 0x3a2f2c);
+        } else if (c < 0.2) {
+          // Een rij knotwilgen langs de sloot.
+          for (let k = 0; k < 4; k++) v.free([x + 9.6, 0.9, z + 2 + k * 5], [0.9, 3, 0.9], 0x5b4331).free([x + 9.6, 3.2, z + 2 + k * 5], [2.6, 2, 2.6], 0x4c8a46);
+        } else if (c < 0.27) for (let k = 0; k < 3; k++) cow(v, x + 3 + (k % 2) * 4, -0.6, z + 3 + k * 6, k % 2 ? -1 : 1);
+        else if (c < 0.34) for (let k = 0; k < 4; k++) sheep(v, x + 2 + r() * 6, -0.6, z + 2 + k * 4.4);
+        else if (c < 0.4) for (let k = 0; k < 3; k++) v.free([x + 3 + (k % 2) * 4, 0.5, z + 3 + k * 6], [2.4, 2.2, 3], 0xe0c068).free([x + 3 + (k % 2) * 4, 0.5, z + 3 + k * 6], [2.8, 1.5, 2.9], 0xd4b058);
+        else if (c < 0.43) {
+          // Een molentje in de verte.
+          v.free([x + 5, 2, z + 9], [4, 5, 4], 0x9c5437).free([x + 5, 6, z + 9], [3, 3.4, 3], 0x9c5437).free([x + 5, 8.2, z + 9], [3.4, 1.4, 3.6], 0x3a2f2c);
+          v.free([x + 5, 8, z + 11.2], [11, 0.7, 0.25], 0xf4f1ea).free([x + 5, 8, z + 11.2], [0.7, 11, 0.25], 0xf4f1ea);
+        } else if (c > 0.9) {
+          // Bloemen in rijen: van bovenaf een streep, van dichtbij tulpen.
+          for (let i = 0; i < 4; i++) v.free([x + 1.8 + i * 2.4, -0.35, z + 9.6], [1.3, 0.6, 18.4], pick([0xe5484d, 0xffc21a, 0xf28cb1, 0xf4f1ea, 0xf28c28], r()), { sway: 0.06 });
+        } else if (c > 0.8) for (let i = 0; i < 5; i++) v.free([x + 1.4 + i * 2, -0.5, z + 9.6], [0.7, 0.3, 18.6], 0x86cf55);
       }
     v.free([cx, -2.2, cz], [184, 1, 204], 0x2a8fa3);
     const m = v.mesh();
