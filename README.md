@@ -53,9 +53,13 @@ GitHub stuurt het oude adres door naar het nieuwe.
 
 ## app-ads.txt
 
-Reclamenetwerken lezen dit bestand alleen in de **hoofdmap** van een domein, dus pas met een eigen domein. Op
-`tyavuz58.github.io/polderpixel/` heeft het geen zin. Zodra het domein er is: maak `public/app-ads.txt` met de regel die
-AdMob toont onder *Apps → Alle apps → app-ads.txt*, en zet het domein als marketing-URL bij de apps.
+`public/app-ads.txt` bevat de AdMob-regel. Reclamenetwerken lezen dit bestand alleen in de **hoofdmap** van een domein, dus
+niet op `tyavuz58.github.io/polderpixel/`. Er zijn twee manieren om het daar te krijgen:
+
+- een eigen domein aan deze site koppelen: dan staat het bestand vanzelf goed;
+- een openbare repo met de naam `tyavuz58.github.io` maken, met alleen een kopie van dit bestand en Pages aan.
+
+Zet daarna het adres van de site als marketing-URL bij de apps in App Store Connect.
 
 ## Wat staat waar
 
