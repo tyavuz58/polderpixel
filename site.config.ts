@@ -3,6 +3,6 @@
  * `origin: 'https://voorbeeld.nl'` en `base: '/'`. Alle links, plaatjes en de sitemap volgen.
  */
 export const SITE = {
-  origin: 'https://tyavuz58.github.io',
-  base: '/polderpixel/',
+  origin: 'https://polderpixelstudio.com',
+  base: '/',
 };

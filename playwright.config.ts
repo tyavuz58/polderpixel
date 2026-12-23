@@ -25,5 +25,5 @@ export default defineConfig({
     { name: 'ipad', use: { viewport: { width: 820, height: 1180 }, ...phone } },
     { name: 'computer', use: { viewport: { width: 1366, height: 768 } } },
   ],
-  webServer: { command: `npx astro preview --port ${port}`, url: `http://localhost:${port}/polderpixel/`, reuseExistingServer: !process.env['CI'] },
+  webServer: { command: `npx astro preview --port ${port}`, url: `http://localhost:${port}/`, reuseExistingServer: !process.env['CI'] },
 });

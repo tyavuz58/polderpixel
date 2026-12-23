@@ -1,7 +1,7 @@
 #!/bin/sh
 # Controleert de echte site: beide App Store-adressen, en het privacybeleid byte voor byte.
 set -e
-URL=${1:-https://tyavuz58.github.io/polderpixel/}
+URL=${1:-https://polderpixelstudio.com/}
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   if curl -fsSL "$URL?t=$(date +%s)" | grep -q 'data-world="night"' &&
     curl -fsSL "${URL}privacy/?t=$(date +%s)" | cmp -s - privacy/index.html; then
