@@ -51,7 +51,7 @@ export const GAMES: Game[] = [
     name: 'Rocketbike',
     status: 'soon',
     storeUrl: null,
-    demo: null,
+    demo: 'demo/rocketbike/',
     privacyId: 'rocketbike',
     genre: { en: 'Endless runner', nl: 'Endless runner' },
     schemaGenre: 'Action',

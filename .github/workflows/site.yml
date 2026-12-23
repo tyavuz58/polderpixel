@@ -21,6 +21,8 @@ jobs:
       - run: npm run build
       # Zonder werkende privacy- en ondersteuningspagina gaat er niets live.
       - run: npm run test:build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with: { path: dist }

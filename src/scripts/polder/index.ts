@@ -111,6 +111,15 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
   } catch {
     return false;
   }
+  // Sommige browsers melden een rekenende processor niet als "traag". Vraag het de grafische kaart.
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const chip = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  if (!opts.force && /swiftshader|llvmpipe|software|basic render/i.test(chip)) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    return false;
+  }
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.autoClear = false;
   const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -592,9 +601,12 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (opts.force) return;
     // Zakt de beeldsnelheid, dan tekenen we met minder pixels.
     load += (ms - load) * 0.06;
-    if (++count < 50) return;
-    if (load > 21 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); count = 0; resize(); }
-    else if (load > 60) { dead = true; stop(); document.documentElement.classList.remove('gl', 'gl-on'); renderer.dispose(); }
+    count++;
+    // Echt te traag (minder dan ±10 beelden per seconde): meteen terug naar het stilstaande beeld.
+    const hopeless = count > 12 && load > 100;
+    if (count < 50 && !hopeless) return;
+    if (load > 21 && dpr > 0.75 && !hopeless) { dpr = Math.max(0.75, dpr * 0.82); count = 0; resize(); }
+    else if (load > 60 || hopeless) { dead = true; stop(); document.documentElement.classList.remove('gl', 'gl-on'); renderer.dispose(); }
   };
   const stop = (): void => { cancelAnimationFrame(raf); raf = 0; };
   const sync = (): void => {

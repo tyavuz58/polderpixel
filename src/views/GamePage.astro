@@ -52,7 +52,7 @@ const file = (id: string) => asset(`media/${g.id}/${id}-${lang}`);
       <h1>{g.name}</h1>
       <p class="action">{g.action[lang]}</p>
       <div class="actions">
-        {g.demo && <button type="button" class="btn" data-demo={asset(g.demo)} data-close={t.closeDemo} data-wait={t.demoLoading} data-title={g.name}>{t.playDemo}</button>}
+        {g.demo && <button type="button" class="btn" data-demo={asset(g.demo)} data-store={g.status === 'live' ? g.storeUrl : undefined} data-close={t.closeDemo} data-wait={t.demoLoading} data-title={g.name}>{t.playDemo}</button>}
         <Store game={g} lang={lang} />
       </div>
     </div>

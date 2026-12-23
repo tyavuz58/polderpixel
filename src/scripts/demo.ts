@@ -10,7 +10,14 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-demo]')) {
     const frame = document.createElement('iframe');
     frame.title = b.dataset['title'] ?? '';
     frame.allow = 'autoplay; fullscreen';
-    frame.src = `${b.dataset['demo']}?lang=${document.documentElement.lang}`;
+    const query = new URLSearchParams({ lang: document.documentElement.lang });
+    if (b.dataset['store']) query.set('store', b.dataset['store']);
+    frame.src = `${b.dataset['demo']}?${query}`;
+    // Escape in het frame sluit ook.
+    const escape = (e: MessageEvent): void => {
+      if (e.source === frame.contentWindow && e.data === 'rocketbike-demo:close') d.close();
+    };
+    addEventListener('message', escape);
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'demo-close';
@@ -18,6 +25,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-demo]')) {
     close.addEventListener('click', () => d.close());
     d.append(wait, frame, close);
     d.addEventListener('close', () => {
+      removeEventListener('message', escape);
       d.remove();
       document.documentElement.classList.remove('demo-open');
       b.focus();

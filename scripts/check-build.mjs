@@ -19,7 +19,8 @@ need(/href="[^"]*\/support\/"/.test(readFileSync(`${DIST}/index.html`, 'utf8')),
 
 const ids = new Map(html.map((f) => [f, new Set([...readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
 let links = 0;
-for (const f of html) {
+// De demo is één los bestand uit het spel, zonder eigen links.
+for (const f of html.filter((x) => !x.startsWith(`${DIST}/demo/`))) {
   const s = readFileSync(f, 'utf8');
   const urls = [...s.matchAll(/\s(?:href|src|data-src|data-demo)="([^"]*)"/g)].map((m) => m[1]);
   for (const m of s.matchAll(/srcset="([^"]*)"/g)) urls.push(...m[1].split(',').map((u) => u.trim().split(' ')[0]));
