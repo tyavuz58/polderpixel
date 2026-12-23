@@ -41,6 +41,8 @@ export type Game = Store & {
   heroAlt: T;
   clips: [Clip, Clip, Clip];
   shots: Shot[];
+  /** De reis door het spel: steden of kaarten, in volgorde. */
+  route?: { title: T; stops: TL };
   fair: { free: TL; buy: T; ads: T };
   faq: { q: T; a: T }[];
 };
@@ -104,7 +106,7 @@ export const GAMES: Game[] = [
     fair: {
       free: {
         en: ['Works without internet', 'No ads while you ride', 'No surprise boxes for real money', 'Larger text and less motion if you prefer'],
-        nl: ['Werkt zonder internet', 'Geen reclame tijdens het rijden', 'Geen kisten met een verrassing voor echt geld', 'Grotere tekst en minder beweging als je dat prettig vindt'],
+        nl: ['Werkt zonder internet', 'Geen reclame tijdens het rijden', 'Geen verrassingskisten voor echt geld', 'Grotere tekst en minder beweging als je dat prettig vindt'],
       },
       buy: {
         en: 'Rocketbike is free. You can buy stroopwafels, riders and extras, but you never have to.',
@@ -188,6 +190,13 @@ export const GAMES: Game[] = [
         },
       },
     ],
+    route: {
+      title: { en: 'Eight cities to go', nl: 'Acht steden te gaan' },
+      stops: {
+        en: ['Amsterdam', 'Rotterdam', 'Utrecht', 'Antwerp', 'Paris', 'London', 'New York', 'Tokyo'],
+        nl: ['Amsterdam', 'Rotterdam', 'Utrecht', 'Antwerpen', 'Parijs', 'Londen', 'New York', 'Tokio'],
+      },
+    },
     shots: [
       { id: 'busy', alt: { en: 'A shift with customers at the counter', nl: 'Een dienst met klanten aan de toonbank' } },
       { id: 'cities', alt: { en: 'The list of cities next to the snack bar', nl: 'De lijst met steden naast de snackbar' } },
@@ -197,7 +206,7 @@ export const GAMES: Game[] = [
     fair: {
       free: {
         en: ['Everything can be reached without paying', 'Works without internet', 'No ads during a shift', 'No surprise boxes for real money'],
-        nl: ['Alles is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een dienst', 'Geen kisten met een verrassing voor echt geld'],
+        nl: ['Alles is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een dienst', 'Geen verrassingskisten voor echt geld'],
       },
       buy: {
         en: 'Snackbar Tycoon is free. You can buy Gold and extras, but you never have to.',
@@ -281,6 +290,13 @@ export const GAMES: Game[] = [
         },
       },
     ],
+    route: {
+      title: { en: 'Five maps to hold', nl: 'Vijf kaarten om te verdedigen' },
+      stops: {
+        en: ['Salt Marsh Path', 'Mill Bend', 'Mudhole Fork', 'Mound Village', 'Crab Creek'],
+        nl: ['Kwelderpad', 'Molenbocht', 'Slikgat', 'Wierdedorp', 'Krabbenkreek'],
+      },
+    },
     shots: [
       { id: 'wave', alt: { en: 'A wave of monsters meets the towers', nl: 'Een golf monsters loopt op de torens af' } },
       { id: 'tower', alt: { en: 'Choosing a tower on the land', nl: 'Een toren kiezen op het land' } },
@@ -290,7 +306,7 @@ export const GAMES: Game[] = [
     fair: {
       free: {
         en: ['Every map can be won without paying', 'Works without internet', 'No ads during a map', 'No surprise boxes for real money'],
-        nl: ['Elke kaart is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een kaart', 'Geen kisten met een verrassing voor echt geld'],
+        nl: ['Elke kaart is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een kaart', 'Geen verrassingskisten voor echt geld'],
       },
       buy: {
         en: 'Polder Guard is free. You can buy gems and extras, but you never have to.',

@@ -8,13 +8,17 @@ interface Props {
   lang: Lang;
   label: string;
   eager?: boolean;
+  /** Er is ook een hogere versie voor een telefoon rechtop. */
+  tall?: boolean;
 }
-const { game, clip, lang, label, eager } = Astro.props;
+const { game, clip, lang, label, eager, tall } = Astro.props;
 const file = asset(`media/${game}/${clip}-${lang}`);
 const t = UI[lang];
 ---
 
-<div class="clip" data-clip>
+<div class:list={['clip', tall && 'has-tall']} data-clip>
+  <picture>
+  {tall && <source media="(max-width: 640px) and (orientation: portrait)" srcset={`${file}-tall.webp`} width="1080" height="1002" />}
   <img
     src={`${file}.webp`}
     srcset={`${file}-640.webp 640w, ${file}.webp 1296w`}
@@ -26,7 +30,8 @@ const t = UI[lang];
     fetchpriority={eager ? 'high' : 'auto'}
     decoding="async"
   />
-  <video muted loop playsinline preload="none" width="1296" height="600" aria-hidden="true" tabindex="-1" data-src={`${file}.mp4`}
+  </picture>
+  <video muted loop playsinline preload="none" width="1296" height="600" aria-hidden="true" tabindex="-1" data-src={`${file}.mp4`} data-tall={tall && `${file}-tall.mp4`}
   ></video>
   <button type="button" class="clip-toggle" hidden data-play={`${t.play}: ${label}`} data-pause={`${t.pause}: ${label}`} aria-label={`${t.play}: ${label}`}>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2h2v1h2v1h2v1h2v1h2v4h-2v1h-2v1H8v1H6v1H4z"></path><path class="i-pause" d="M3 2h4v12H3zM9 2h4v12H9z"></path></svg>

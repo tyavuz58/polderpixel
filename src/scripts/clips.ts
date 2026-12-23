@@ -6,6 +6,8 @@ const calm =
   matchMedia('(prefers-reduced-motion: reduce)').matches ||
   (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
+const portrait = matchMedia('(max-width: 640px) and (orientation: portrait)');
+
 interface State {
   video: HTMLVideoElement;
   want: boolean;
@@ -16,7 +18,7 @@ const states = new Map<Element, State>();
 function sync(el: Element, s: State): void {
   const run = s.want && s.seen && !document.hidden;
   if (run) {
-    if (!s.video.src) s.video.src = s.video.dataset['src'] ?? '';
+    if (!s.video.src) s.video.src = (portrait.matches && s.video.dataset['tall']) || (s.video.dataset['src'] ?? '');
     s.video.play().catch(() => {
       // Energiebesparing op een iPhone houdt video's tegen: dan blijft de knop staan.
       s.want = false;

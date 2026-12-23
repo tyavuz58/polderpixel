@@ -56,7 +56,7 @@ const file = (id: string) => asset(`media/${g.id}/${id}-${lang}`);
         <Store game={g} lang={lang} />
       </div>
     </div>
-    <Clip game={g.id} clip="hero" lang={lang} label={g.heroAlt[lang]} eager />
+    <Clip game={g.id} clip="hero" lang={lang} label={g.heroAlt[lang]} eager tall />
   </div>
   {g.id === 'rocketbike' && <div class="lights" aria-hidden="true" />}
   <div class="wrap feats">
@@ -72,6 +72,14 @@ const file = (id: string) => asset(`media/${g.id}/${id}-${lang}`);
       ))
     }
   </div>
+  {
+    g.route && (
+      <section class="wrap route" aria-labelledby="route">
+        <h2 id="route">{g.route.title[lang]}</h2>
+        <ol>{g.route.stops[lang].map((s) => <li>{s}</li>)}</ol>
+      </section>
+    )
+  }
   <section class="sec" aria-labelledby="shots">
     <div class="wrap"><h2 id="shots">{x.shots}</h2></div>
     <ul class="strip" tabindex="0" aria-labelledby="shots">

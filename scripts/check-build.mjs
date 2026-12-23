@@ -22,7 +22,7 @@ let links = 0;
 // De demo is één los bestand uit het spel, zonder eigen links.
 for (const f of html.filter((x) => !x.startsWith(`${DIST}/demo/`))) {
   const s = readFileSync(f, 'utf8');
-  const urls = [...s.matchAll(/\s(?:href|src|data-src|data-demo)="([^"]*)"/g)].map((m) => m[1]);
+  const urls = [...s.matchAll(/\s(?:href|src|data-src|data-tall|data-demo)="([^"]*)"/g)].map((m) => m[1]);
   for (const m of s.matchAll(/srcset="([^"]*)"/g)) urls.push(...m[1].split(',').map((u) => u.trim().split(' ')[0]));
   for (const raw of urls) {
     if (/^(mailto:|data:)/.test(raw)) continue;

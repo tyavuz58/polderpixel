@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
-interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; calls: number }
+interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
 const open = async (page: Page): Promise<void> => {
   await page.goto(`${SITE.base}nl/?gl=1`);
@@ -55,6 +55,18 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('de dijk blijft staan als de molens schieten', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.text().includes('INVALID_OPERATION') && errors.push(m.text()));
+  await open(page);
+  await goTo(page, 'polder-guard');
+  await expect.poll(async () => (await state(page)).slimesHit, { timeout: 30_000 }).toBeGreaterThan(0);
+  for (let i = 0; i < 6; i++) await page.locator('.w-polder-guard .toy').click();
+  await expect.poll(async () => (await state(page)).towers).toBe(5);
+  await page.waitForTimeout(1500);
+  expect(errors).toEqual([]);
 });
 
 test('paneel en speelknop passen in beeld', async ({ page }) => {

@@ -226,17 +226,14 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
   interface Tower { root: Group; sails: Group; born: number; cool: number }
   const towers: Tower[] = [];
   const build = (x: number, z: number): void => {
-    const t = world.tower();
+    // Meer dan vijf: de oudste verhuist. Nooit `dispose()`: alle blokjes delen één vorm op de grafische kaart.
+    const t = towers.length >= 5 ? (towers.shift() as Tower) : world.tower();
     t.root.position.copy(add(SPOT.dike, [clamp(x, -24, 24), -0.5, clamp(z, 8, 17)]));
     t.root.scale.setScalar(0.01);
     scene.add(t.root);
-    towers.push({ ...t, born: time, cool: 0.7 });
+    towers.push({ root: t.root, sails: t.sails, born: time, cool: 0.7 });
     sound.tone(140, 420, 0.22, 0.25);
     for (let i = 0; i < 14; i++) sparks.emit(t.root.position, [(Math.random() - 0.5) * 9, 3 + Math.random() * 4, (Math.random() - 0.5) * 9], { c: 0xe9d8a6, g: 12, life: 0.7, s: [0.6, 0.6, 0.6] });
-    if (towers.length > 5) {
-      const old = towers.shift();
-      if (old) scene.remove(old.root);
-    }
   };
   interface Slime { g: Group; x: number; hit: number; off: number }
   const slimes: Slime[] = Array.from({ length: 5 }, (_, i) => {
@@ -246,6 +243,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
   });
   interface Ball { from: Vector3; to: Slime; k: number; m: Mesh }
   const balls: Ball[] = [];
+  const spareBalls: Mesh[] = [];
   const ray = new Raycaster();
   const ground = new Plane(new Vector3(0, 1, 0), 0);
   const tapDike = (cx: number, cy: number): void => {
@@ -564,7 +562,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
       const near = slimes.filter((s) => s.hit <= 0 && Math.abs(s.x + SPOT.dike[0] - tw.root.position.x) < 17).sort((a, b) => Math.abs(a.x + SPOT.dike[0] - tw.root.position.x) - Math.abs(b.x + SPOT.dike[0] - tw.root.position.x))[0];
       if (!near) continue;
       tw.cool = 1.5;
-      const b = cube(0.9);
+      const b = spareBalls.pop() ?? cube(0.9);
       scene.add(b);
       balls.push({ from: tw.root.position.clone().setY(6.5), to: near, k: 0, m: b });
       sound.tone(190, 60, 0.18, 0.4);
@@ -577,7 +575,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
       b.m.rotation.x += dt * 9;
       if (b.k < 1) continue;
       scene.remove(b.m);
-      b.m.geometry.dispose();
+      spareBalls.push(b.m);
       balls.splice(n, 1);
       if (b.to.hit > 0) continue;
       b.to.hit = 1.6;
