@@ -1,0 +1,101 @@
+---
+import PixelText from '../components/PixelText.astro';
+import { GAMES } from '../data/games';
+import { STUDIO } from '../data/studio';
+import Base from '../layouts/Base.astro';
+import { asset, link, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const x = {
+  en: {
+    title: 'Press kit',
+    description: 'Logos, icons, screenshots, videos and short texts about PolderPixelStudio, Rocketbike, Snackbar Tycoon and Polder Guard.',
+    h1: 'Press kit',
+    lead: 'Writing about our games? Take what you need. You may use these files in articles, videos and streams about our games.',
+    about: 'PolderPixelStudio is a small game studio from the Netherlands. It makes small games for iPhone and iPad.',
+    name: 'Write the name as one word: PolderPixelStudio.',
+    logos: 'Logos',
+    dark: 'Logo for dark backgrounds',
+    light: 'Logo for light backgrounds',
+    mark: 'Mark with Pol, the white pixel',
+    icon: 'Icon (PNG, 1024 px)',
+    video: 'Video',
+    social: 'Contact for press',
+    page: 'Game page',
+    shot: 'Screenshot',
+  },
+  nl: {
+    title: 'Persmap',
+    description: 'Logo’s, iconen, schermfoto’s, video’s en korte teksten over PolderPixelStudio, Rocketbike, Snackbar Tycoon en Polder Guard.',
+    h1: 'Persmap',
+    lead: 'Schrijf je over onze spellen? Pak wat je nodig hebt. Je mag deze bestanden gebruiken in artikelen, video’s en streams over onze spellen.',
+    about: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. De studio maakt kleine spellen voor iPhone en iPad.',
+    name: 'Schrijf de naam als één woord: PolderPixelStudio.',
+    logos: 'Logo’s',
+    dark: 'Logo voor donkere achtergronden',
+    light: 'Logo voor lichte achtergronden',
+    mark: 'Beeldmerk met Pol, de witte pixel',
+    icon: 'Icoon (PNG, 1024 px)',
+    video: 'Video',
+    social: 'Contact voor pers',
+    page: 'Spelpagina',
+    shot: 'Schermfoto',
+  },
+}[lang];
+const logos = [
+  { file: 'polderpixelstudio-logo-dark', bg: 'on-night', text: x.dark, w: 324, h: 72 },
+  { file: 'polderpixelstudio-logo-light', bg: 'on-paper', text: x.light, w: 324, h: 72 },
+  { file: 'polderpixelstudio-mark', bg: 'on-night', text: x.mark, w: 112, h: 112 },
+];
+---
+
+<Base lang={lang} path="press/" title={`${x.title} · ${STUDIO.name}`} description={x.description} theme="#F4F1EA" bodyClass="paper">
+  <div class="page">
+    <PixelText as="h1" text={x.h1} />
+    <p class="lead">{x.lead}</p>
+    <p style="margin-top:20px;max-width:60ch">{x.about} {x.name}</p>
+    <p style="margin-top:12px">{x.social}: <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a></p>
+    <h2>{x.logos}</h2>
+    <div class="kit kit-logos">
+      {
+        logos.map((l) => (
+          <figure>
+            <div class={l.bg}><img src={asset(`press/${l.file}.svg`)} alt={l.text} width={l.w} height={l.h} loading="lazy" /></div>
+            <figcaption>{l.text}
+              <span class="dl">
+                <a href={asset(`press/${l.file}.svg`)} download aria-label={`${l.text}, SVG`}>SVG</a>
+                <a href={asset(`press/${l.file}.png`)} download aria-label={`${l.text}, PNG`}>PNG</a>
+              </span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    {
+      GAMES.map((g) => (
+        <section class={`press-game g-${g.id}`} id={g.id}>
+          <img class="icon" src={asset(`press/${g.id}-icon-256.webp`)} alt={`${g.name}`} width="128" height="128" loading="lazy" />
+          <div>
+            <h2>{g.name}</h2>
+            <p style="margin-top:8px;font-weight:600">{g.genre[lang]}</p>
+            <p style="margin-top:8px;max-width:60ch">{g.description[lang]}</p>
+          </div>
+          <div class="press-shots">
+            {g.shots.map((s, i) => (
+              <a href={asset(`media/${g.id}/${s.id}-${lang}.webp`)} download aria-label={`${x.shot} ${i + 1}: ${s.alt[lang]}`}>
+                <img src={asset(`media/${g.id}/${s.id}-${lang}-640.webp`)} alt="" width="640" height="296" loading="lazy" />
+              </a>
+            ))}
+          </div>
+          <p class="dl">
+            <a href={asset(`press/${g.id}-icon.png`)} download>{x.icon}</a>
+            <a href={asset(`media/${g.id}/hero-${lang}.mp4`)} download>{x.video} (MP4)</a>
+            <a href={link(lang, `games/${g.id}/`)}>{x.page}</a>
+          </p>
+        </section>
+      ))
+    }
+  </div>
+</Base>

@@ -1,0 +1,29 @@
+---
+/** Kop in de pixelletters van het woordmerk. Een schermlezer krijgt gewone tekst. */
+import { pixelPath, pixelWord } from '../lib/pixels';
+interface Props {
+  as?: 'h1' | 'h2' | 'p' | 'span';
+  text: string;
+  class?: string;
+  id?: string;
+}
+const { as: Tag = 'h2', text, class: cls, id } = Astro.props;
+// Elke zin op een eigen regel; `--n` is de breedste, zodat de kop precies past.
+const rows = text.split(/(?<=\.) /).map((r) => r.split(' ').map(pixelWord));
+const n = Math.max(...rows.map((r) => r.reduce((a, w) => a + w.width + 3, -3)));
+---
+
+<Tag class:list={['pixel', cls]} id={id} style={`--n:${n}`}>
+  <span class="sr">{text}</span>
+  {
+    rows.map((words) => (
+      <span class="pixel-row" aria-hidden="true">
+        {words.map((w) => (
+          <svg viewBox={`0 0 ${w.width} 6`} style={`--w:${w.width}`} fill="currentColor">
+            <path d={pixelPath(w.cells)} />
+          </svg>
+        ))}
+      </span>
+    ))
+  }
+</Tag>

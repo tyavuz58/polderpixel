@@ -1,0 +1,108 @@
+---
+import Clip from '../components/Clip.astro';
+import PixelText from '../components/PixelText.astro';
+import Store from '../components/Store.astro';
+import Still from '../components/Still.astro';
+import { GAMES } from '../data/games';
+import { STUDIO } from '../data/studio';
+import Base from '../layouts/Base.astro';
+import { absolute, asset, link, UI, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const x = {
+  en: {
+    title: 'PolderPixelStudio: small games, big wind',
+    description:
+      'A small game studio from the Netherlands. Meet Rocketbike, Snackbar Tycoon and Polder Guard: three small games for iPhone and iPad.',
+    h1: 'Small games. Big wind.',
+    lead: 'We make games you understand in one second and still want to play an hour later.',
+    mistTitle: 'In the workshop',
+    mist: 'More games are taking shape in the fog. You will see them when they are fun.',
+    studioTitle: 'Hello from the polder',
+    studio: 'PolderPixelStudio is a small game studio from the Netherlands. A question, a bug or an idea? We would love to hear it.',
+    support: 'Help and contact',
+    sound: 'Sound',
+    toys: { night: 'Make some wind', rocketbike: 'Hold to fly', 'snackbar-tycoon': 'Toss the fries', 'polder-guard': 'Build a windmill' },
+  },
+  nl: {
+    title: 'PolderPixelStudio: kleine spellen, grote wind',
+    description:
+      'Een kleine spellenstudio uit Nederland. Ontdek Rocketbike, Snackbar Tycoon en Polder Guard: drie kleine spellen voor iPhone en iPad.',
+    h1: 'Kleine spellen. Grote wind.',
+    lead: 'We maken spellen die je in één seconde snapt en na een uur nog steeds wilt spelen.',
+    mistTitle: 'In de werkplaats',
+    mist: 'In de mist staan nieuwe spellen in de steigers. Je ziet ze zodra ze leuk zijn.',
+    studioTitle: 'Groeten uit de polder',
+    studio: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. Een vraag, een fout of een idee? We horen het graag.',
+    support: 'Hulp en contact',
+    sound: 'Geluid',
+    toys: { night: 'Maak wind', rocketbike: 'Houd vast en vlieg', 'snackbar-tycoon': 'Schud de friet', 'polder-guard': 'Bouw een molen' },
+  },
+}[lang];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: STUDIO.name,
+  url: absolute(link(lang)),
+  logo: absolute(asset('press/polderpixelstudio-icon.png')),
+  description: x.description,
+};
+---
+
+<Base lang={lang} path="" title={x.title} description={x.description} bodyClass="home" jsonLd={jsonLd}>
+  <canvas id="polder" aria-hidden="true"></canvas>
+  <button type="button" class="sound" aria-pressed="false" hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h3V4h2V2h2v12H6v-2H4v-2H1z"></path><path class="s-on" d="M10 5h1v6h-1zM12 3h1v10h-1z"></path><path class="s-off" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"></path></svg>
+    <span>{x.sound}</span>
+  </button>
+  <section class="world w-night" data-world="night">
+    <Still world="night" eager />
+    <PixelText as="h1" text={x.h1} />
+    <p class="lead">{x.lead}</p>
+    <button type="button" class="toy">{x.toys.night}</button>
+  </section>
+  <div id="games">
+    {
+      GAMES.map((g) => (
+        <section class={`world w-game w-${g.id}`} data-world={g.id} aria-labelledby={`t-${g.id}`}>
+          <Still world={g.id} />
+          <div class="dock">
+          <button type="button" class="toy">{x.toys[g.id]}</button>
+          <div class={`panel g-${g.id}`}>
+            <Clip game={g.id} clip={g.clips[0].id} lang={lang} label={g.clips[0].title[lang]} />
+            <div class="panel-in">
+              <h2 id={`t-${g.id}`}>{g.name}</h2>
+              <p class="action">{g.action[lang]}</p>
+              <div class="actions">
+                <a class="btn" href={link(lang, `games/${g.id}/`)} aria-label={`${t.more}: ${g.name}`}>{t.more}</a>
+                <Store game={g} lang={lang} />
+              </div>
+            </div>
+          </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+  <section class="world w-mist" data-world="mist">
+    <Still world="mist" />
+    <div class="text">
+      <PixelText text={x.mistTitle} />
+      <p>{x.mist}</p>
+    </div>
+  </section>
+  <section class="world w-studio" data-world="studio">
+    <Still world="studio" />
+    <div class="text">
+      <PixelText text={x.studioTitle} />
+      <p>{x.studio}</p>
+      <div class="actions"><a class="btn" href={link(lang, 'support/')}>{x.support}</a></div>
+    </div>
+  </section>
+  <script>
+    import '../scripts/home';
+  </script>
+</Base>

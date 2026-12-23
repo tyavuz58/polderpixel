@@ -1,0 +1,64 @@
+---
+import '../styles/site.css';
+import sans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { absolute, asset, LANGS, link, UI, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  /** Pad zonder taal, bijvoorbeeld `support/`. */
+  path: string;
+  title: string;
+  description: string;
+  og?: string;
+  theme?: string;
+  bodyClass?: string;
+  noindex?: boolean;
+  jsonLd?: object;
+}
+const { lang, path, title, description, og = 'studio', theme = '#0D0F1A', bodyClass, noindex, jsonLd } = Astro.props;
+const url = absolute(link(lang, path));
+const image = absolute(asset(`og/${og}-${lang}.png`));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url} />
+        {LANGS.map((l) => <link rel="alternate" hreflang={l} href={absolute(link(l, path))} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(link('en', path))} />
+        <meta property="og:url" content={url} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PolderPixelStudio" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'nl' ? 'nl_NL' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">{UI[lang].skip}</a>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer lang={lang} path={path} />
+    <script>
+      import '../scripts/clips';
+    </script>
+  </body>
+</html>

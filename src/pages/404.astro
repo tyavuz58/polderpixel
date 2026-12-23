@@ -1,0 +1,52 @@
+---
+/** GitHub Pages heeft één 404-pagina voor beide talen; een klein script kiest de taal van het adres. */
+import PixelText from '../components/PixelText.astro';
+import Base from '../layouts/Base.astro';
+import { link, UI } from '../lib/i18n';
+const { en, nl } = UI;
+---
+
+<Base lang="en" path="" title="404 · PolderPixelStudio" description={en.notFoundText} theme="#8EC9D8" bodyClass="paper ditch" noindex>
+  <div class="wrap">
+    <div data-l="en">
+      <PixelText as="h1" text={en.notFoundTitle} />
+      <p>{en.notFoundText}</p>
+      <a class="btn" href={link('en')}>{en.notFoundHome}</a>
+    </div>
+    <div data-l="nl" lang="nl">
+      <PixelText as="p" text={nl.notFoundTitle} />
+      <p>{nl.notFoundText}</p>
+      <a class="btn" href={link('nl')}>{nl.notFoundHome}</a>
+    </div>
+  </div>
+  <svg class="scene" viewBox="0 0 120 50" preserveAspectRatio="xMidYMin slice" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="#6DBE45" d="M-200 6H42V8H44V50H-200zM80 6H320V50H78V8H80z"></path>
+    <path fill="#3E8E41" d="M-200 10H42V12H-200zM82 10H320V12H82z"></path>
+    <path fill="#6B4F3A" d="M44 14H46V50H44zM76 14H78V50H76z"></path>
+    <path fill="#8a6a4c" d="M-200 16H44V50H-200zM78 16H320V50H78z"></path>
+    <path fill="#1E8C93" d="M46 22H76V50H46z"></path>
+    <g class="pol404">
+      <path fill="#F4F1EA" d="M55 14H67V26H55z"></path>
+      <path fill="#15172B" d="M58 17H60V21H58zM63 17H65V21H63z"></path>
+    </g>
+    <path class="ripple" fill="#7fd0d3" d="M49 23H54V24H49zM68 23H74V24H68zM51 28H60V29H51zM65 31H72V32H65z"></path>
+    <path fill="#1E8C93" opacity=".75" d="M55 24H67V26H55z"></path>
+    <path fill="#FFC21A" d="M20 0H23V3H20zM17 3H20V6H17zM23 3H26V6H23zM90 1H93V4H90z"></path>
+  </svg>
+  <style is:global>
+    [data-l='nl'] { display: none; }
+    .is-nl [data-l='nl'] { display: block; }
+    .is-nl [data-l='en'] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pol404 { animation: bob 2.4s ease-in-out infinite alternate; }
+      @keyframes bob { to { transform: translateY(2px); } }
+    }
+  </style>
+  <script is:inline>
+    if (location.pathname.includes('/nl/')) {
+      document.documentElement.classList.add('is-nl');
+      document.documentElement.lang = 'nl';
+      document.title = '404 · PolderPixelStudio';
+    }
+  </script>
+</Base>

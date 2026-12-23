@@ -1,0 +1,22 @@
+---
+import { link, other, UI, type Lang } from '../lib/i18n';
+import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
+interface Props {
+  lang: Lang;
+  /** Pad van deze pagina zonder taal, voor de taalknop. */
+  path: string;
+}
+const { lang, path } = Astro.props;
+const t = UI[lang];
+const home = link(lang);
+---
+
+<header class="top">
+  <a class="brand" href={home} aria-label="PolderPixelStudio"><Mark /><Wordmark /></a>
+  <nav aria-label={t.menu}>
+    <a class="nav-games" href={`${home}#games`}>{t.games}</a>
+    <a href={link(lang, 'support/')} aria-current={path === 'support/' ? 'page' : undefined}>{t.support}</a>
+    <a class="lang" href={link(other(lang), path)} lang={other(lang)} hreflang={other(lang)}>{t.otherLang}</a>
+  </nav>
+</header>

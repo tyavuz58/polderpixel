@@ -1,0 +1,21 @@
+---
+/** Knop naar de winkel: de Apple-badge als er een link is, anders "Binnenkort". */
+import type { Game } from '../data/games';
+import { asset, UI, type Lang } from '../lib/i18n';
+interface Props {
+  game: Game;
+  lang: Lang;
+}
+const { game, lang } = Astro.props;
+const t = UI[lang];
+---
+
+{
+  game.status === 'live' ? (
+    <a class="badge" href={game.storeUrl}>
+      <img src={asset(`badges/app-store-${lang}.svg`)} alt={`${t.badge}: ${game.name}`} width="150" height="50" />
+    </a>
+  ) : (
+    <p class="soon">{t.soon}</p>
+  )
+}

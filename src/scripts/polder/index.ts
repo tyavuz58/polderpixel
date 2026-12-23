@@ -1,0 +1,635 @@
+/** De vlucht door de polder: camera volgt de scroll, licht volgt de wereld, en alles is speelgoed. */
+import {
+  CatmullRomCurve3,
+  Color,
+  LinearSRGBColorSpace,
+  Mesh,
+  PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type Group,
+} from 'three';
+import { sound } from './sound';
+import { Pool, Sparks, uniforms as U } from './voxels';
+import { buildWorld, cube, SPOT } from './world';
+
+type V3 = [number, number, number];
+interface Look {
+  top: number;
+  mid: number;
+  sun: number;
+  amb: number;
+  /** Richting van de zon aan de hemel. */
+  at: V3;
+  /** Grootte van de zon; 0 = geen. */
+  disc: number;
+  stars: number;
+  glow: number;
+  fog: number;
+  wave: number;
+}
+const LOOK: Record<string, Look> = {
+  night: { top: 0x070a16, mid: 0x1b2342, sun: 0x55649c, amb: 0x2a3158, at: [-0.3, -0.12, -1], disc: 0, stars: 1, glow: 1, fog: 0.0085, wave: 0.6 },
+  dawn: { top: 0x1c4a86, mid: 0xffb877, sun: 0xffc48a, amb: 0x8f8fb0, at: [-0.32, 0.13, -1], disc: 1, stars: 0, glow: 0.35, fog: 0.0062, wave: 1 },
+  rocketbike: { top: 0x2e2a5c, mid: 0xe79a86, sun: 0xe99a78, amb: 0x857aa8, at: [0.25, 0.2, -1], disc: 1.25, stars: 0.25, glow: 1, fog: 0.0065, wave: 0.8 },
+  'snackbar-tycoon': { top: 0x15122c, mid: 0x6a3a55, sun: 0xc48c84, amb: 0x7a6684, at: [-0.5, -0.2, -1], disc: 0, stars: 0.8, glow: 1, fog: 0.0075, wave: 0.6 },
+  'polder-guard': { top: 0x12384a, mid: 0x8fb5ac, sun: 0x98a391, amb: 0x6e858c, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.6, fog: 0.0085, wave: 1.5 },
+  mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
+  studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
+};
+interface Shot {
+  world: string;
+  spot: readonly [number, number, number];
+  pos: V3;
+  look: V3;
+  /** Verschuiving van het beeld (deel van het scherm): staand en liggend. */
+  tall: [number, number];
+  wide: [number, number];
+  /** Zichtbare breedte in graden bij staand beeld. */
+  span: number;
+  pol: V3;
+}
+const SHOTS: Shot[] = [
+  { world: 'night', spot: SPOT.mill, pos: [6, 9, 48], look: [0, 13, 0], tall: [0, -0.42], wide: [0.46, -0.2], span: 36, pol: [0, 16, 9] },
+  { world: 'rocketbike', spot: SPOT.canal, pos: [4, 9, 37], look: [0, 6.5, 0], tall: [0, 0.36], wide: [0.3, 0.04], span: 40, pol: [16, 0.4, 11] },
+  { world: 'snackbar-tycoon', spot: SPOT.street, pos: [-3, 8.5, 30], look: [-0.5, 7, -4], tall: [0, 0.36], wide: [-0.34, 0], span: 50, pol: [7.5, 4.6, -4] },
+  { world: 'polder-guard', spot: SPOT.dike, pos: [3, 17, 38], look: [0, 3.4, 0], tall: [0, 0.4], wide: [0.3, 0.08], span: 40, pol: [-7, 5, -2] },
+  { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
+  { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
+];
+const add = (a: readonly number[], b: readonly number[]): Vector3 => new Vector3((a[0] ?? 0) + (b[0] ?? 0), (a[1] ?? 0) + (b[1] ?? 0), (a[2] ?? 0) + (b[2] ?? 0));
+const clamp = (x: number, a = 0, b = 1): number => Math.min(b, Math.max(a, x));
+const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
+const smooth = (x: number): number => x * x * (3 - 2 * x);
+
+const SKY = {
+  uSunAt: { value: new Vector3() },
+  uDisc: { value: 0 },
+  uStars: { value: 0 },
+  uInv: { value: new Vector3() },
+  uShift: { value: new Vector2() },
+  uRot: { value: new PerspectiveCamera().matrixWorld },
+};
+const skyMaterial = new ShaderMaterial({
+  uniforms: { ...SKY, uTop: U.uTop, uMid: U.uMid, uTime: U.uTime },
+  depthTest: false,
+  depthWrite: false,
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 1., 1.); }`,
+  fragmentShader: `
+    varying vec2 vP; uniform vec3 uTop, uMid, uSunAt, uInv; uniform vec2 uShift; uniform float uDisc, uStars, uTime; uniform mat4 uRot;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    void main(){
+      vec3 d = normalize(mat3(uRot) * vec3((vP + uShift) * uInv.xy, -1.));
+      float y = floor(clamp(d.y, 0., .62) * 60.) / 60.;
+      vec3 c = mix(uMid, uTop, smoothstep(.02, .52, y));
+      vec3 s = normalize(uSunAt); vec3 r = normalize(cross(s, vec3(0.,1.,0.))); vec3 u = cross(r, s);
+      vec2 q = vec2(dot(d, r), dot(d, u)) / max(dot(d, s), .001);
+      vec2 g = floor(q / .02) + .5; float l = length(g) * .02;
+      if (dot(d, s) > 0. && uDisc > 0.) {
+        c = mix(c, vec3(1., .86, .6), .28 * step(l, .19 * uDisc));
+        c = mix(c, vec3(1., .9, .68), .95 * step(l, .115 * uDisc));
+      }
+      vec2 a = vec2(atan(d.x, -d.z), d.y) * 90.; vec2 cell = floor(a); float n = h(cell);
+      if (n > .988 && d.y > .05) { vec2 f = abs(fract(a) - .5);
+        c += uStars * step(max(f.x, f.y), .16 + .1 * fract(n * 991.)) * (.55 + .45 * sin(uTime * 1.5 + n * 900.)) * vec3(.9,.92,1.); }
+      gl_FragColor = vec4(c, 1.);
+    }`,
+});
+
+export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boolean; force: boolean; freeze: boolean }): Promise<boolean> {
+  const { calm } = opts;
+  let renderer: WebGLRenderer;
+  try {
+    // Zonder echte grafische kaart is een stilstaand beeld mooier dan een haperende vlucht.
+    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !opts.force });
+  } catch {
+    return false;
+  }
+  renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.autoClear = false;
+  const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+  const world = await buildWorld(breathe);
+  const scene = new Scene();
+  scene.add(world.root);
+  const sky = new Mesh(new PlaneGeometry(2, 2), skyMaterial);
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
+  const cam = new PerspectiveCamera(40, 1, 0.5, 520);
+  const pol = cube(1.3);
+  scene.add(pol);
+  const sparks = new Sparks(200);
+  scene.add(sparks.pool.mesh);
+
+  // ---------------------------------------------------------------- camerabaan
+  // Tussen twee plekken klimt de camera, zodat je het land onder je ziet liggen.
+  const points: Vector3[] = [];
+  const looks: Vector3[] = [];
+  SHOTS.forEach((s, i) => {
+    const p = add(s.spot, s.pos);
+    const l = add(s.spot, s.look);
+    points.push(p);
+    looks.push(l);
+    const n = SHOTS[i + 1];
+    if (!n) return;
+    const q = add(n.spot, n.pos);
+    points.push(p.clone().lerp(q, 0.5).setY(30));
+    looks.push(l.clone().lerp(add(n.spot, n.look), 0.6).setY(4));
+  });
+  const path = new CatmullRomCurve3(points, false, 'centripetal');
+  const gaze = new CatmullRomCurve3(looks, false, 'centripetal');
+
+  // ---------------------------------------------------------------- scroll
+  const sections = SHOTS.map((s) => document.querySelector<HTMLElement>(`[data-world="${s.world}"]`));
+  let tops: number[] = [];
+  let heights: number[] = [];
+  const measure = (): void => {
+    const y = scrollY;
+    tops = sections.map((s) => (s ? s.getBoundingClientRect().top + y : 0));
+    heights = sections.map((s) => s?.offsetHeight ?? 1);
+  };
+  /** Plek op de reis: 0 = opening, 1 = Rocketbike, enzovoort. */
+  let pinned: number | null = null;
+  const place = (): number => {
+    if (pinned !== null) return pinned;
+    const vh = innerHeight;
+    let t = 0;
+    for (let i = 1; i < tops.length; i++) {
+      // De vlucht loopt terwijl de grens tussen twee secties door het beeld schuift.
+      const k = clamp((scrollY + vh * 1.05 - (tops[i] ?? 0)) / (vh * 1.0));
+      t += smooth(k);
+    }
+    return t;
+  };
+
+  // ---------------------------------------------------------------- maat
+  let dpr = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.75 : 2);
+  let w = 0;
+  let h = 0;
+  const resize = (): void => {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    measure();
+  };
+
+  // ---------------------------------------------------------------- wind
+  let gust = 0;
+  let charge = 0;
+  let day = 0;
+  let dir = 1;
+  let last: [number, number, number] | null = null;
+  const blow = (x: number, y: number, now: number): void => {
+    if (last && now - last[2] < 120) {
+      const dx = x - last[0];
+      gust = Math.min(1.4, gust + Math.hypot(dx, y - last[1]) / 1400);
+      if (Math.abs(dx) > 2) dir = Math.sign(dx);
+    }
+    last = [x, y, now];
+  };
+  addEventListener('pointermove', (e) => blow(e.clientX, e.clientY, e.timeStamp), { passive: true });
+  addEventListener('touchmove', (e) => {
+    const p = e.touches[0];
+    if (p) blow(p.clientX, p.clientY, e.timeStamp);
+  }, { passive: true });
+
+  // ---------------------------------------------------------------- speelgoed
+  let held = false;
+  const bike = { x: -30, y: 1.1, vy: 0, wait: 0 };
+  const FRY = add(SPOT.street, [1, 5.8, -4]);
+  let hop = 0;
+  const fry = (): void => {
+    hop = 1;
+    sound.tone(900, 240, 0.25, 0.12, 'sawtooth');
+    for (let i = 0; i < 34; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 2 + Math.random() * 5;
+      sparks.emit(FRY, [Math.cos(a) * s, 9 + Math.random() * 8, 3 + Math.random() * 6], { c: Math.random() < 0.5 ? 0xffd45a : 0xf7bd3c, glow: 0.8, g: 22, life: 1.8 + Math.random(), s: [0.32, 1.3, 0.32], floor: 0.2, shrink: false });
+    }
+  };
+  interface Tower { root: Group; sails: Group; born: number; cool: number }
+  const towers: Tower[] = [];
+  const build = (x: number, z: number): void => {
+    const t = world.tower();
+    t.root.position.copy(add(SPOT.dike, [clamp(x, -24, 24), -0.5, clamp(z, 8, 17)]));
+    t.root.scale.setScalar(0.01);
+    scene.add(t.root);
+    towers.push({ ...t, born: time, cool: 0.7 });
+    sound.tone(140, 420, 0.22, 0.25);
+    for (let i = 0; i < 14; i++) sparks.emit(t.root.position, [(Math.random() - 0.5) * 9, 3 + Math.random() * 4, (Math.random() - 0.5) * 9], { c: 0xe9d8a6, g: 12, life: 0.7, s: [0.6, 0.6, 0.6] });
+    if (towers.length > 5) {
+      const old = towers.shift();
+      if (old) scene.remove(old.root);
+    }
+  };
+  interface Slime { g: Group; x: number; hit: number; off: number }
+  const slimes: Slime[] = Array.from({ length: 5 }, (_, i) => {
+    const g = world.slime();
+    scene.add(g);
+    return { g, x: 6 + i * 9, hit: 0, off: i * 1.3 };
+  });
+  interface Ball { from: Vector3; to: Slime; k: number; m: Mesh }
+  const balls: Ball[] = [];
+  const ray = new Raycaster();
+  const ground = new Plane(new Vector3(0, 1, 0), 0);
+  const tapDike = (cx: number, cy: number): void => {
+    ray.setFromCamera(new Vector2((cx / w) * 2 - 1, 1 - (cy / h) * 2), cam);
+    const p = ray.ray.intersectPlane(ground, new Vector3());
+    if (p) build(p.x - SPOT.dike[0], p.z - SPOT.dike[2]);
+  };
+  let spare = 0;
+  const act: Record<string, (down: boolean, e?: PointerEvent) => void> = {
+    night: (down) => {
+      if (down) gust = Math.min(1.4, gust + 0.75);
+    },
+    rocketbike: (down) => {
+      held = down;
+    },
+    'snackbar-tycoon': (down) => {
+      if (down) fry();
+    },
+    'polder-guard': (down, e) => {
+      if (!down) return;
+      if (e) tapDike(e.clientX, e.clientY);
+      else build([-8, 6, -17, 15, 0][spare++ % 5] ?? 0, 9 + (spare % 3) * 2);
+    },
+  };
+  for (const [name, fn] of Object.entries(act)) {
+    const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
+    if (!s) continue;
+    let start: [number, number] | null = null;
+    const free = (e: Event): boolean => !(e.target as Element).closest('.panel, a, button');
+    s.addEventListener('pointerdown', (e) => {
+      if (!free(e) || e.button) return;
+      start = [e.clientX, e.clientY];
+      if (name === 'rocketbike') fn(true, e);
+    });
+    // Een veeg is scrollen, geen tik.
+    s.addEventListener('pointerup', (e) => {
+      if (name === 'rocketbike') fn(false);
+      else if (name !== 'night' && start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 12) fn(true, e);
+      start = null;
+    });
+    for (const ev of ['pointercancel', 'pointerleave']) s.addEventListener(ev, () => { start = null; if (name === 'rocketbike') fn(false); });
+    s.addEventListener('contextmenu', (e) => { if (free(e)) e.preventDefault(); });
+    const b = s.querySelector<HTMLButtonElement>('.toy');
+    if (!b) continue;
+    if (name === 'rocketbike') {
+      b.addEventListener('pointerdown', () => fn(true));
+      for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'blur', 'keyup']) b.addEventListener(ev, () => fn(false));
+      b.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') { fn(true); if (e.key === ' ') e.preventDefault(); }
+      });
+      // Schermlezers sturen alleen een klik: dan even gas.
+      b.addEventListener('click', (e) => { if (e.detail === 0) { fn(true); setTimeout(() => fn(false), 900); } });
+    } else b.addEventListener('click', () => fn(true));
+  }
+
+  // ---------------------------------------------------------------- weer
+  const rain = new Pool(150);
+  const drops = Array.from({ length: rain.n }, () => [Math.random() * 60 - 30, Math.random() * 30, Math.random() * 44 - 14]);
+  for (let i = 0; i < rain.n; i++) rain.paint(i, 0xcfe6e4, 0.3);
+  scene.add(rain.mesh);
+  const streaks = new Pool(16);
+  const lines = Array.from({ length: streaks.n }, () => [Math.random() * 90 - 45, 3 + Math.random() * 26, Math.random() * 30 - 5, 0.6 + Math.random()]);
+  for (let i = 0; i < streaks.n; i++) streaks.paint(i, 0xf4f1ea, 0.8);
+  scene.add(streaks.mesh);
+
+  // ---------------------------------------------------------------- licht
+  const c1 = new Color();
+  const c2 = new Color();
+  const blend = (out: Color, a: number, b: number, k: number): void => {
+    out.copy(c1.setHex(a, LinearSRGBColorSpace)).lerp(c2.setHex(b, LinearSRGBColorSpace), k);
+  };
+  const night = LOOK['night'] as Look;
+  const dawn = LOOK['dawn'] as Look;
+  const first: Look = { ...night };
+  const mixLook = (a: Look, b: Look, k: number): Look => {
+    const hex = (x: number, y: number): number => c1.setHex(x, LinearSRGBColorSpace).lerp(c2.setHex(y, LinearSRGBColorSpace), k).getHex(LinearSRGBColorSpace);
+    return {
+      top: hex(a.top, b.top), mid: hex(a.mid, b.mid), sun: hex(a.sun, b.sun), amb: hex(a.amb, b.amb),
+      at: [mix(a.at[0], b.at[0], k), mix(a.at[1], b.at[1], k), mix(a.at[2], b.at[2], k)],
+      disc: mix(a.disc, b.disc, k), stars: mix(a.stars, b.stars, k), glow: mix(a.glow, b.glow, k), fog: mix(a.fog, b.fog, k), wave: mix(a.wave, b.wave, k),
+    };
+  };
+
+  // ---------------------------------------------------------------- één beeld
+  let time = 0;
+  let born = 0;
+  let spin = 0;
+  let t = place();
+  let shown = -1;
+  const p = new Vector3();
+  const q = new Vector3();
+  const tmp = new Vector3();
+  const at = (i: number): Shot => SHOTS[clamp(i, 0, SHOTS.length - 1)] as Shot;
+
+  const frame = (dt: number): void => {
+    const slow = calm ? 0.35 : 1;
+    time += dt * slow;
+    born += dt;
+    gust *= Math.exp(-dt * 0.9);
+    const want = place();
+    if (calm) {
+      const n = Math.round(want);
+      if (shown !== n) {
+        if (shown === -1) t = n;
+        else if (!canvas.classList.contains('swap')) {
+          canvas.classList.add('swap');
+          setTimeout(() => { t = Math.round(place()); shown = t; canvas.classList.remove('swap'); }, 260);
+        }
+        if (shown === -1) shown = n;
+      }
+    } else t += (want - t) * (1 - Math.exp(-dt * 7));
+
+    // De zon komt op door jouw wind, of vanzelf als je verder scrolt.
+    const scrolled = clamp((scrollY / Math.max(1, (heights[0] ?? 1) - innerHeight * 0.4)) * 1.15);
+    charge = clamp(charge + Math.max(0, gust - 0.12) * dt * 0.42);
+    const goal = Math.max(charge, scrolled);
+    day += (goal - day) * (1 - Math.exp(-dt * 2.2));
+    const i = Math.min(SHOTS.length - 2, Math.floor(t));
+    const k = clamp(t - i);
+    const A = at(i);
+    const B = at(i + 1);
+    Object.assign(first, mixLook(night, dawn, smooth(day)));
+    const la = A.world === 'night' ? first : (LOOK[A.world] as Look);
+    const lb = LOOK[B.world] as Look;
+    const L = mixLook(la, lb, k);
+    blend(U.uTop.value, L.top, L.top, 0);
+    blend(U.uMid.value, L.mid, L.mid, 0);
+    blend(U.uSunCol.value, L.sun, L.sun, 0);
+    blend(U.uAmb.value, L.amb, L.amb, 0);
+    U.uGlow.value = L.glow;
+    // In de mist blaast de wind het zicht een stukje open.
+    const inMist = clamp(1 - Math.abs(t - 4));
+    U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
+    U.uWave.value = L.wave;
+    U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
+    U.uTime.value = time;
+    SKY.uSunAt.value.set(...L.at);
+    SKY.uDisc.value = L.disc;
+    SKY.uStars.value = L.stars;
+
+    // Camera.
+    const u = clamp((t * 2) / (points.length - 1));
+    path.getPoint(u, p);
+    gaze.getPoint(u, q);
+    const intro = calm ? 1 : 1 - Math.pow(1 - clamp((born - 0.9) / 1.9), 3);
+    if (t < 1 && intro < 1) {
+      tmp.set(0, 16, 26);
+      p.lerp(tmp, (1 - intro) * (1 - t));
+      tmp.set(0, 16, 6);
+      q.lerp(tmp, (1 - intro) * (1 - t));
+    }
+    if (!calm) {
+      p.x += Math.sin(time * 0.23) * 0.5;
+      p.y += Math.sin(time * 0.31) * 0.3;
+    }
+    const tall = clamp((1.15 - w / h) / 0.4);
+    const span = mix(A.span, B.span, k);
+    const aspect = w / h;
+    // Smal scherm: liever een stap achteruit dan een groothoek die alles vervormt.
+    const need = Math.tan((span * Math.PI) / 360) / aspect;
+    const wide = Math.min(need, 0.72);
+    cam.fov = mix(40, Math.max(40, (2 * Math.atan(wide) * 180) / Math.PI), tall);
+    cam.aspect = aspect;
+    const back = mix(1, need / wide, tall);
+    p.sub(q).multiplyScalar(back).add(q);
+    U.uFog.value /= Math.pow(back, 1.35);
+    cam.position.copy(p);
+    cam.lookAt(q);
+    cam.updateProjectionMatrix();
+    const sx = mix(mix(A.wide[0], B.wide[0], k), mix(A.tall[0], B.tall[0], k), tall);
+    const sy = mix(mix(A.wide[1], B.wide[1], k), mix(A.tall[1], B.tall[1], k), tall);
+    // Beeld opschuiven, zodat het onderwerp naast of boven de tekst staat.
+    cam.projectionMatrix.elements[8] = -sx;
+    cam.projectionMatrix.elements[9] = -sy;
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    cam.updateMatrixWorld();
+    const e = cam.projectionMatrix.elements;
+    SKY.uInv.value.set(1 / (e[0] ?? 1), 1 / (e[5] ?? 1), 0);
+    SKY.uShift.value.set(-sx, -sy);
+    SKY.uRot.value = cam.matrixWorld;
+
+    // Molen: eerst Pol, dan vier pixels, dan de wieken.
+    const m = world.mill;
+    const pop = (from: number, dur: number): number => {
+      const x = clamp((born - from) / dur);
+      return calm ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 5);
+    };
+    m.pol.scale.setScalar(Math.max(0.001, pop(0.05, 0.4)));
+    m.pixels.forEach((x, n) => x.scale.setScalar(Math.max(0.001, pop(0.35 + n * 0.09, 0.4))));
+    m.blades.forEach((x, n) => { x.scale.set(1, Math.max(0.001, pop(1.05 + n * 0.08, 0.9)), 1); });
+    spin += dt * slow * (0.22 + Math.abs(U.uWind.value) * 5.5) * (born > 1.6 || calm ? 1 : 0);
+    m.sails.rotation.z = -spin;
+    m.pol.rotation.z = Math.sin(time * 0.8) * 0.05;
+
+    for (const c of world.clouds) {
+      c.position.x += dt * slow * (1.2 + Math.abs(U.uWind.value) * 14);
+      if (c.position.x > 330) c.position.x = -170;
+    }
+
+    // Pol reist mee, met een boogje van plek naar plek.
+    tmp.copy(add(A.spot, A.pol)).lerp(add(B.spot, B.pol), smooth(k));
+    pol.position.copy(tmp);
+    if (k > 0.02 && k < 0.98) {
+      tmp.copy(q).sub(p).normalize().multiplyScalar(17).add(p);
+      const f = Math.sin(k * Math.PI);
+      pol.position.lerp(tmp, smooth(f));
+      pol.rotation.set(0, 0, -k * Math.PI * 2);
+    } else pol.rotation.set(0, Math.sin(time) * 0.3, 0);
+    pol.position.y += Math.abs(Math.sin(time * 2.4)) * 0.35 * slow;
+    pol.visible = t > 0.03;
+
+    if (Math.abs(t - 1) < 0.95) rocket(dt);
+    else held = false;
+    if (Math.abs(t - 2) < 0.95) kitchen(dt);
+    if (Math.abs(t - 3) < 0.95) storm(dt);
+    rain.mesh.visible = Math.abs(t - 3) < 0.8;
+
+    const g = Math.abs(U.uWind.value);
+    lines.forEach((l, n) => {
+      l[0] = (l[0] ?? 0) + dt * (14 + g * 70) * (l[3] ?? 1) * dir;
+      if (Math.abs(l[0]) > 46) l[0] = -45 * dir;
+      const s = clamp(g * 2.2 - 0.25);
+      streaks.put(n, q.x + (l[0] ?? 0), Math.max(1.5, q.y - 12 + (l[1] ?? 0)), q.z + (l[2] ?? 0), s * 6 * (l[3] ?? 1), s * 0.12, s * 0.12);
+    });
+    streaks.flush();
+    sparks.step(dt);
+    sound.air(clamp(g + (Math.abs(t - 3) < 0.6 ? 0.35 : 0)), held ? 1 : 0);
+    renderer.clear();
+    renderer.render(scene, cam);
+  };
+
+  const rocket = (dt: number): void => {
+    const b = bike;
+    if (b.wait > 0 && !held) b.wait -= dt;
+    else {
+      // Wie vasthoudt, wil de fiets zien: dan blijft hij in beeld.
+      const speed = held ? 9 : 17;
+      b.x += dt * speed;
+      if (held && b.x > 12) b.x = 12;
+      if (held && b.x < -16) b.x = -16;
+    }
+    if (b.x > 34) {
+      b.x = -34;
+      b.wait = 1.4;
+      world.coins.forEach((c) => { c.visible = true; });
+    }
+    // Zonder hulp volgt hij de munten, net als een bot.
+    const auto = b.x > -14 && b.x < 6 && b.y < 8.5 + Math.sin(clamp((b.x + 8) / 18) * Math.PI) * 2;
+    const gas = held || auto;
+    b.vy = clamp(b.vy + dt * (gas ? 26 : -24), -13, 10);
+    b.y += b.vy * dt;
+    if (b.y < 0.9) { b.y = 0.9; b.vy = 0; }
+    if (b.y > 16) { b.y = 16; b.vy = 0; }
+    const g = world.bike;
+    g.position.set(b.x, b.y, 2.4);
+    g.rotation.z = clamp(b.vy * 0.045, -0.35, 0.45);
+    g.visible = b.wait <= 0 || held;
+    if (g.visible && Math.random() < dt * (gas ? 70 : 26)) {
+      tmp.copy(add(SPOT.canal, [b.x - 3.4, b.y + 1.6 + Math.sin(g.rotation.z) * -3, 2.4]));
+      const r = Math.random();
+      sparks.emit(tmp, [-9 - r * 9, (Math.random() - 0.5) * 3 - (gas ? 3 : 0), (Math.random() - 0.5) * 2], { c: r < 0.35 ? 0xfff0b0 : r < 0.75 ? 0xff9a3c : 0xff4a2c, glow: 1, life: 0.35 + r * 0.4, s: [0.9, 0.9, 0.9] });
+    }
+    for (const c of world.coins) {
+      c.rotation.y = time * 3 + c.position.x;
+      if (c.visible && g.visible && Math.hypot(c.position.x - b.x, c.position.y - b.y - 1.4) < 1.9) {
+        c.visible = false;
+        sound.tone(880 + c.position.x * 30, 1500, 0.12, 0.12);
+        for (let n = 0; n < 4; n++) sparks.emit(add(SPOT.canal, c.position.toArray()), [(Math.random() - 0.5) * 6, Math.random() * 6, 1], { c: 0xffe27a, glow: 1, g: 10, life: 0.4, s: [0.3, 0.3, 0.3] });
+      }
+    }
+  };
+
+  const kitchen = (dt: number): void => {
+    hop = Math.max(0, hop - dt * 2.2);
+    world.basket.position.y = 4.7 + Math.sin(hop * Math.PI) * 1.5;
+    world.people.forEach((x, n) => {
+      const cheer = hop > 0 ? Math.abs(Math.sin(time * 9 + n)) * 0.9 : Math.max(0, Math.sin(time * 1.6 + n * 2)) * 0.12;
+      x.position.y = (n === 3 ? 0.6 : 0) + cheer;
+    });
+    if (Math.random() < dt * 9) sparks.emit(add(SPOT.street, [1 + (Math.random() - 0.5) * 2, 6.6, -4.5]), [0.3, 1.6, 0], { c: 0xe9e2dc, glow: 0.3, life: 1.3, s: [0.5, 0.5, 0.5] });
+  };
+
+  const storm = (dt: number): void => {
+    // Eén toren staat er al, dan snap je wat een tik doet.
+    if (!towers.length) build(6, 10);
+    drops.forEach((d, n) => {
+      d[1] = (d[1] ?? 0) - dt * 34;
+      d[0] = (d[0] ?? 0) - dt * 13;
+      if ((d[1] ?? 0) < 0) { d[1] = 30; d[0] = Math.random() * 70 - 25; }
+      rain.put(n, SPOT.dike[0] + (d[0] ?? 0), d[1] ?? 0, SPOT.dike[2] + (d[2] ?? 0), 0.07, 1.1, 0.07);
+    });
+    rain.flush();
+    for (const s of slimes) {
+      if (s.hit > 0) {
+        s.hit -= dt;
+        s.g.visible = false;
+        if (s.hit <= 0) s.x = 34 + Math.random() * 10;
+        continue;
+      }
+      s.g.visible = true;
+      const beat = (time * 1.5 + s.off) % 1;
+      s.x -= dt * (beat < 0.5 ? 6.5 : 0.6);
+      if (s.x < -36) s.x = 38;
+      const up = Math.max(0, Math.sin(beat * 2 * Math.PI));
+      s.g.position.copy(add(SPOT.dike, [s.x, 4.6 + up * 1.6, -1.6]));
+      s.g.scale.set(1.15 - up * 0.2, 0.9 + up * 0.35, 1.15 - up * 0.2);
+      s.g.rotation.y = -0.45;
+    }
+    for (const tw of towers) {
+      const age = time - tw.born;
+      const x = clamp(age / 0.6);
+      tw.root.scale.setScalar(Math.max(0.01, 1 - Math.pow(1 - x, 3) * Math.cos(x * 7)));
+      tw.sails.rotation.z -= dt * 2.6;
+      tw.cool -= dt;
+      if (tw.cool > 0) continue;
+      const near = slimes.filter((s) => s.hit <= 0 && Math.abs(s.x + SPOT.dike[0] - tw.root.position.x) < 17).sort((a, b) => Math.abs(a.x + SPOT.dike[0] - tw.root.position.x) - Math.abs(b.x + SPOT.dike[0] - tw.root.position.x))[0];
+      if (!near) continue;
+      tw.cool = 1.5;
+      const b = cube(0.9);
+      scene.add(b);
+      balls.push({ from: tw.root.position.clone().setY(6.5), to: near, k: 0, m: b });
+      sound.tone(190, 60, 0.18, 0.4);
+    }
+    for (let n = balls.length - 1; n >= 0; n--) {
+      const b = balls[n];
+      if (!b) continue;
+      b.k += dt * 2;
+      b.m.position.lerpVectors(b.from, b.to.g.position, clamp(b.k)).setY(mix(b.from.y, 5.5, clamp(b.k)) + Math.sin(clamp(b.k) * Math.PI) * 4);
+      b.m.rotation.x += dt * 9;
+      if (b.k < 1) continue;
+      scene.remove(b.m);
+      b.m.geometry.dispose();
+      balls.splice(n, 1);
+      if (b.to.hit > 0) continue;
+      b.to.hit = 1.6;
+      sound.tone(320, 70, 0.25, 0.35, 'sine');
+      for (let c = 0; c < 22; c++) sparks.emit(b.to.g.position, [(Math.random() - 0.5) * 16, 4 + Math.random() * 9, (Math.random() - 0.5) * 14], { c: Math.random() < 0.6 ? 0x8fbf4a : 0xa6d35c, g: 20, life: 0.9, s: [0.75, 0.75, 0.75], floor: 0.2 });
+    }
+  };
+
+  // ---------------------------------------------------------------- lus
+  let raf = 0;
+  let prev = 0;
+  let visible = true;
+  let load = 16;
+  let count = 0;
+  let dead = false;
+  const loop = (now: number): void => {
+    raf = requestAnimationFrame(loop);
+    const ms = Math.min(200, now - prev);
+    prev = now;
+    frame(Math.min(ms, 50) / 1000);
+    if (opts.force) return;
+    // Zakt de beeldsnelheid, dan tekenen we met minder pixels.
+    load += (ms - load) * 0.06;
+    if (++count < 50) return;
+    if (load > 21 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); count = 0; resize(); }
+    else if (load > 60) { dead = true; stop(); document.documentElement.classList.remove('gl', 'gl-on'); renderer.dispose(); }
+  };
+  const stop = (): void => { cancelAnimationFrame(raf); raf = 0; };
+  const sync = (): void => {
+    const run = visible && !document.hidden && !dead && !opts.freeze;
+    sound.pause(document.hidden);
+    if (run && !raf) { prev = performance.now(); load = 16; count = 0; raf = requestAnimationFrame(loop); }
+    else if (!run && raf) stop();
+  };
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver((es) => { visible = es[es.length - 1]?.isIntersecting ?? true; sync(); }).observe(document.getElementById('main') as HTMLElement);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; stop(); document.documentElement.classList.remove('gl', 'gl-on'); });
+
+  document.documentElement.classList.add('gl');
+  resize();
+  t = place();
+  frame(0.016);
+  let queued = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(() => { resize(); if (!raf && !dead && visible) frame(0); }); });
+  new ResizeObserver(measure).observe(document.body);
+  document.documentElement.classList.add('gl-on');
+  sync();
+  if (opts.force) {
+    // Voor de stilstaande beelden en de tests.
+    Object.assign(window, {
+      __polder: {
+        /** Zet de reis vast op plek `n` en laat hem even draaien. */
+        go: (n: number, secs = 2, dawnNow = 1) => {
+          pinned = n;
+          t = n;
+          charge = day = dawnNow;
+          for (let s = 0; s < secs * 30; s++) frame(1 / 30);
+        },
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+      },
+    });
+  }
+  return true;
+}

@@ -1,0 +1,10 @@
+---
+import View from '../../views/GamePage.astro';
+import { GAMES, type Game } from '../../data/games';
+export const getStaticPaths = () => GAMES.map((game) => ({ params: { game: game.id }, props: { game } }));
+interface Props {
+  game: Game;
+}
+---
+
+<View lang="en" game={Astro.props.game} />

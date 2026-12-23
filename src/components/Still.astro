@@ -1,0 +1,17 @@
+---
+/** Stilstaand beeld van een wereld: voor bezoekers zonder WebGL of JavaScript, en tot de polder geladen is. */
+import { asset } from '../lib/i18n';
+interface Props {
+  world: string;
+  eager?: boolean;
+}
+const { world, eager } = Astro.props;
+const src = asset(`worlds/${world}`);
+---
+
+<div class="still" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 720px) and (orientation: portrait)" srcset={`${src}-tall.webp`} />
+    <img src={`${src}-wide.webp`} alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+  </picture>
+</div>

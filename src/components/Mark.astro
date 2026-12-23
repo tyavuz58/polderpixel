@@ -1,0 +1,17 @@
+---
+import { MARK } from '../lib/pixels';
+interface Props {
+  class?: string;
+}
+---
+
+<svg class:list={['mark', Astro.props.class]} viewBox="-56 -56 112 112" aria-hidden="true">
+  <g class="mark-sails">
+    {MARK.map(([x, y]) => <rect x={x} y={y} width="30" height="30" rx="4" fill="#FFC21A" />)}
+  </g>
+  <rect class="mark-pol" x="-15" y="-15" width="30" height="30" rx="4"></rect>
+  <g class="mark-eyes">
+    <rect x="-8" y="-6" width="5" height="9" rx="1.5"></rect>
+    <rect x="3" y="-6" width="5" height="9" rx="1.5"></rect>
+  </g>
+</svg>

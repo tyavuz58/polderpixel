@@ -1,0 +1,52 @@
+name: Site
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      # Zonder werkende privacy- en ondersteuningspagina gaat er niets live.
+      - run: npm run test:build
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with: { path: dist }
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write, actions: read, contents: read }
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      # Staat Pages nog op "Deploy from a branch", dan publiceert GitHub bij elke push ook de kale
+      # repo. Wacht tot dat klaar is, zodat deze build als laatste komt.
+      - name: Wacht op de oude publicatie
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 1 30); do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+              -q '[.workflow_runs[] | select(.path | startswith("dynamic/pages"))][0].status // "geen"')
+            echo "$s"; if [ "$s" = completed ]; then break; fi
+            if [ "$s" = geen ] && [ "$i" -gt 6 ]; then break; fi
+            sleep 10
+          done
+      - uses: actions/deploy-pages@v4
+        id: pages
+      - uses: actions/checkout@v5
+      - name: Controleer de adressen uit de App Store
+        run: sh scripts/check-live.sh "${{ steps.pages.outputs.page_url }}"

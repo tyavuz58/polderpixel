@@ -1,0 +1,328 @@
+/**
+ * Alle gegevens per spel. Een spel live zetten = deze twee regels bij dat spel:
+ *
+ *   status: 'live',
+ *   storeUrl: 'https://apps.apple.com/app/id0000000000',
+ *
+ * Overal waar nu "Binnenkort in de App Store" staat, komt dan de officiële Apple-badge.
+ * De teksten komen uit `store/appstore.md` van elk spel. Verzin er niets bij.
+ */
+import type { Lang } from '../lib/i18n';
+
+type T = Record<Lang, string>;
+type TL = Record<Lang, string[]>;
+
+export interface Clip {
+  id: string;
+  title: T;
+  text: T;
+}
+export interface Shot {
+  id: string;
+  alt: T;
+}
+/** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
+type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
+export type Game = Store & {
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard';
+  name: string;
+  /** Speelbare demo (map in `public/demo/`), of `null`. */
+  demo: string | null;
+  /** Anker in het privacybeleid. */
+  privacyId: string;
+  genre: T;
+  schemaGenre: string;
+  subtitle: T;
+  /** Eén zin: wat je doet. */
+  action: T;
+  description: T;
+  /** Kleur van de browserbalk. */
+  theme: string;
+  heroAlt: T;
+  clips: [Clip, Clip, Clip];
+  shots: Shot[];
+  fair: { free: TL; buy: T; ads: T };
+  faq: { q: T; a: T }[];
+};
+
+export const GAMES: Game[] = [
+  {
+    id: 'rocketbike',
+    name: 'Rocketbike',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'rocketbike',
+    genre: { en: 'Endless runner', nl: 'Endless runner' },
+    schemaGenre: 'Action',
+    subtitle: { en: 'Fly a cargo bike in Amsterdam', nl: 'Raketfiets door Amsterdam' },
+    action: {
+      en: 'Hold to fly over the canals, let go to drop back to the street.',
+      nl: 'Houd vast om over de grachten te vliegen, laat los om te zakken.',
+    },
+    description: {
+      en: 'One cargo bike, one rocket and the canals of Amsterdam. Hold to fly, let go to drop. How far can you go?',
+      nl: 'Een bakfiets, een raket en de Amsterdamse grachten. Houd vast om te vliegen, laat los om te zakken. Hoe ver kom jij?',
+    },
+    theme: '#2E2A5C',
+    heroAlt: {
+      en: 'Gameplay: the rocket bike flies over the canal, past a drawbridge and zappers, and changes into a hot-air balloon.',
+      nl: 'Spelbeeld: de raketfiets vliegt over de gracht, langs een ophaalbrug en zappers, en stapt over in een luchtballon.',
+    },
+    clips: [
+      {
+        id: 'zappers',
+        title: { en: 'Weave between the zappers', nl: 'Slalom tussen de zappers' },
+        text: {
+          en: 'They crackle high, low and sideways. Skim right past one and you earn bonus coins.',
+          nl: 'Ze vonken hoog, laag en dwars. Scheer er rakelings langs en je krijgt extra munten.',
+        },
+      },
+      {
+        id: 'bridge',
+        title: { en: 'The drawbridge waits for no one', nl: 'De ophaalbrug wacht op niemand' },
+        text: {
+          en: 'The lights flash, the barrier rises. Time it right and you shoot over the top.',
+          nl: 'De lichten knipperen, de slagboom gaat omhoog. Met goede timing schiet je eroverheen.',
+        },
+      },
+      {
+        id: 'balloon',
+        title: { en: 'Hop into a hot-air balloon', nl: 'Stap over in een luchtballon' },
+        text: {
+          en: 'It drifts slowly and it is big, but it takes one hit for you.',
+          nl: 'Hij zweeft traag en is groot, maar vangt wel één klap voor je op.',
+        },
+      },
+    ],
+    shots: [
+      { id: 'fly', alt: { en: 'Flying past canal houses at sunset', nl: 'Vliegen langs grachtenpanden bij zonsondergang' } },
+      { id: 'evening', alt: { en: 'The warehouse district in the evening', nl: 'De pakhuizen in de avond' } },
+      { id: 'home', alt: { en: 'The start screen with the rocket bike on the street', nl: 'Het startscherm met de raketfiets op straat' } },
+      { id: 'bikes', alt: { en: 'The shop with bike colors to buy with coins', nl: 'De winkel met fietskleuren voor munten' } },
+    ],
+    fair: {
+      free: {
+        en: ['Works without internet', 'No ads while you ride', 'No surprise boxes for real money', 'Larger text and less motion if you prefer'],
+        nl: ['Werkt zonder internet', 'Geen reclame tijdens het rijden', 'Geen kisten met een verrassing voor echt geld', 'Grotere tekst en minder beweging als je dat prettig vindt'],
+      },
+      buy: {
+        en: 'Rocketbike is free. You can buy stroopwafels, riders and extras, but you never have to.',
+        nl: 'Rocketbike is gratis. Je kunt stroopwafels, fietsers en extra’s kopen, maar dat hoeft niet.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between rides are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de ritten.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'How do I steer?', nl: 'Hoe stuur ik?' },
+        a: {
+          en: 'With one finger. Hold the screen to climb, let go to drop. There are no other buttons while you ride.',
+          nl: 'Met één vinger. Houd het scherm vast om te stijgen, laat los om te zakken. Meer knoppen zijn er niet tijdens het rijden.',
+        },
+      },
+      {
+        q: { en: 'What does the exclamation mark mean?', nl: 'Wat betekent het uitroepteken?' },
+        a: {
+          en: 'A seagull is on its way, at that height. Move up or down before it arrives.',
+          nl: 'Er komt een meeuw aan, op die hoogte. Ga omhoog of omlaag voordat hij er is.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Tap “Restore purchases”. You will find it in the shop and in Settings. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat in de winkel en in de instellingen. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'snackbar-tycoon',
+    name: 'Snackbar Tycoon',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'snackbar',
+    genre: { en: 'Cooking and tycoon', nl: 'Koken en ondernemen' },
+    schemaGenre: 'Simulation',
+    subtitle: { en: 'Fry, serve and grow your shop', nl: 'Bak friet, bouw je imperium' },
+    action: {
+      en: 'Fry, sauce and serve, then grow one fryer in Amsterdam all the way to Tokyo.',
+      nl: 'Bak, saus en serveer, en groei van één frituurpan in Amsterdam tot in Tokio.',
+    },
+    description: {
+      en: 'Start with one fryer in Amsterdam. Fry, sauce and serve, decorate your shop and move from city to city, all the way to Tokyo.',
+      nl: 'Begin met één frituurpan in Amsterdam. Bak, saus en serveer, richt je zaak in en verhuis van stad naar stad, helemaal tot Tokio.',
+    },
+    theme: '#FFC83D',
+    heroAlt: {
+      en: 'Gameplay: a busy shift with fries in the pan and customers waiting at the counter.',
+      nl: 'Spelbeeld: een drukke dienst met friet in de pan en wachtende klanten aan de toonbank.',
+    },
+    clips: [
+      {
+        id: 'shift',
+        title: { en: 'Golden, sauced, served', nl: 'Goudbruin, saus erop, klaar' },
+        text: {
+          en: 'Fries, frikandellen, cheese soufflés and bitterballen. 80 shifts, each with three stars to earn.',
+          nl: 'Friet, frikandellen, kaassoufflés en bitterballen. 80 diensten, elk met drie sterren te halen.',
+        },
+      },
+      {
+        id: 'business',
+        title: { en: 'The shop runs without you', nl: 'De zaak draait door' },
+        text: {
+          en: 'Open eight stations, from fries to pizza. Hire cooks and they keep working while you are away.',
+          nl: 'Open acht kramen, van friet tot pizza. Neem koks aan en zij werken door, ook als jij weg bent.',
+        },
+      },
+      {
+        id: 'decorate',
+        title: { en: 'Put the jukebox where you want it', nl: 'Zet de jukebox waar jij wilt' },
+        text: {
+          en: 'Drag in tables, plants and lamps, and choose your floor and walls. A cozy place earns more.',
+          nl: 'Sleep tafels, planten en lampen naar binnen en kies je vloer en muur. Een gezellige zaak verdient meer.',
+        },
+      },
+    ],
+    shots: [
+      { id: 'busy', alt: { en: 'A shift with customers at the counter', nl: 'Een dienst met klanten aan de toonbank' } },
+      { id: 'cities', alt: { en: 'The list of cities next to the snack bar', nl: 'De lijst met steden naast de snackbar' } },
+      { id: 'kitchen', alt: { en: 'Upgrades for the kitchen', nl: 'Verbeteringen voor de keuken' } },
+      { id: 'decorating', alt: { en: 'Decorating the shop with furniture', nl: 'De zaak inrichten met meubels' } },
+    ],
+    fair: {
+      free: {
+        en: ['Everything can be reached without paying', 'Works without internet', 'No ads during a shift', 'No surprise boxes for real money'],
+        nl: ['Alles is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een dienst', 'Geen kisten met een verrassing voor echt geld'],
+      },
+      buy: {
+        en: 'Snackbar Tycoon is free. You can buy Gold and extras, but you never have to.',
+        nl: 'Snackbar Tycoon is gratis. Je kunt goudstukken en extra’s kopen, maar dat hoeft niet.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between shifts are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de diensten.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'Where do I start cooking?', nl: 'Waar begin ik met bakken?' },
+        a: {
+          en: 'Tap “Shifts” in the menu and start a shift. A short tutorial opens the first stations; you can skip it.',
+          nl: 'Tik op “Diensten” in het menu en start een dienst. Een korte uitleg opent de eerste kramen; die kun je overslaan.',
+        },
+      },
+      {
+        q: { en: 'Which cities are there?', nl: 'Welke steden zijn er?' },
+        a: {
+          en: 'Amsterdam, Rotterdam, Utrecht, Antwerp, Paris, London, New York and Tokyo. Every city has its own specialty.',
+          nl: 'Amsterdam, Rotterdam, Utrecht, Antwerpen, Parijs, Londen, New York en Tokio. Elke stad heeft een eigen specialiteit.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Open Settings and tap “Restore purchases”. Use the same Apple Account you bought it with.',
+          nl: 'Open de instellingen en tik op “Aankopen herstellen”. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'polder-guard',
+    name: 'Polder Guard',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'polderguard',
+    genre: { en: 'Tower defense', nl: 'Tower defense' },
+    schemaGenre: 'Strategy',
+    subtitle: { en: 'Windmill tower defense', nl: 'Torens en molens op de dijk' },
+    action: {
+      en: 'Build windmills, send in your hero and keep the sea monsters off the land.',
+      nl: 'Bouw molens, stuur je held over de dijk en houd de zeemonsters van het land.',
+    },
+    description: {
+      en: 'The monsters come in with the tide. Build windmills, send your hero along the levee and keep the land dry.',
+      nl: 'De monsters komen met het tij. Bouw molens, stuur je held over de dijk en houd het land droog.',
+    },
+    theme: '#12384A',
+    heroAlt: {
+      en: 'Gameplay: towers and windmills fire at a wave of sea monsters on the levee.',
+      nl: 'Spelbeeld: torens en molens schieten op een golf zeemonsters op de dijk.',
+    },
+    clips: [
+      {
+        id: 'build',
+        title: { en: 'Build where you want', nl: 'Bouw waar jij wilt' },
+        text: {
+          en: 'Four towers: archers, mill cannon, ice mill and barracks. At the top level you pick one of two specializations.',
+          nl: 'Vier torens: boogschutters, molenkanon, ijsmolen en kazerne. Op het hoogste niveau kies je uit twee specialisaties.',
+        },
+      },
+      {
+        id: 'spells',
+        title: { en: 'Call in the weather', nl: 'Roep het weer te hulp' },
+        text: {
+          en: 'Three spells: Storm Surge, Lightning and Reinforce. Save them for when it gets tight.',
+          nl: 'Drie spreuken: Stormvloed, Bliksem en Versterking. Bewaar ze voor als het krap wordt.',
+        },
+      },
+      {
+        id: 'defend',
+        title: { en: 'Your hero fights along', nl: 'Je held vecht mee' },
+        text: {
+          en: 'Sjoerd brings his shovel, Femke her bow. Five maps, from Salt Marsh Path to Crab Creek.',
+          nl: 'Sjoerd met zijn schop, Femke met haar boog. Vijf kaarten, van het Kwelderpad tot de Krabbenkreek.',
+        },
+      },
+    ],
+    shots: [
+      { id: 'wave', alt: { en: 'A wave of monsters meets the towers', nl: 'Een golf monsters loopt op de torens af' } },
+      { id: 'tower', alt: { en: 'Choosing a tower on the land', nl: 'Een toren kiezen op het land' } },
+      { id: 'heroes', alt: { en: 'The heroes Sjoerd and Femke', nl: 'De helden Sjoerd en Femke' } },
+      { id: 'map', alt: { en: 'The map with levels and stars', nl: 'De kaart met levels en sterren' } },
+    ],
+    fair: {
+      free: {
+        en: ['Every map can be won without paying', 'Works without internet', 'No ads during a map', 'No surprise boxes for real money'],
+        nl: ['Elke kaart is te halen zonder te betalen', 'Werkt zonder internet', 'Geen reclame tijdens een kaart', 'Geen kisten met een verrassing voor echt geld'],
+      },
+      buy: {
+        en: 'Polder Guard is free. You can buy gems and extras, but you never have to.',
+        nl: 'Polder Guard is gratis. Je kunt edelstenen en extra’s kopen, maar dat hoeft niet.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between maps are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de kaarten.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'How do I build a tower?', nl: 'Hoe bouw ik een toren?' },
+        a: {
+          en: 'Tap an open spot on the land, choose a tower and tap it again to confirm. Tap a tower to upgrade it.',
+          nl: 'Tik op een vrije plek op het land, kies een toren en tik er nog eens op om te bevestigen. Tik op een toren om hem te verbeteren.',
+        },
+      },
+      {
+        q: { en: 'How do I earn extra gold?', nl: 'Hoe krijg ik extra goud?' },
+        a: {
+          en: 'Call the next wave early. The sooner you do it, the bigger the bonus.',
+          nl: 'Roep de volgende golf eerder op. Hoe sneller je dat doet, hoe hoger de bonus.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Open Settings and tap “Restore purchases”. Use the same Apple Account you bought it with.',
+          nl: 'Open de instellingen en tik op “Aankopen herstellen”. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
+];

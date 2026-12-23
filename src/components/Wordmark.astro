@@ -1,0 +1,13 @@
+---
+import { pixelPath, pixelWord } from '../lib/pixels';
+const at = (t: string, dx: number, dy: number) =>
+  pixelPath(
+    pixelWord(t).cells.map(([x, y]) => [x + dx, y + dy] as [number, number]),
+    0,
+  );
+---
+
+<svg class="wordmark" viewBox="0 0 54 12" aria-hidden="true">
+  <path fill="currentColor" d={at('POLDER', 0, 0) + at('STUDIO', 13, 7)}></path>
+  <path class="wordmark-b" d={at('PIXEL', 31, 0)}></path>
+</svg>

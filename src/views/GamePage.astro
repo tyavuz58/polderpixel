@@ -1,0 +1,112 @@
+---
+import Clip from '../components/Clip.astro';
+import Store from '../components/Store.astro';
+import { GAMES, type Game } from '../data/games';
+import { STUDIO } from '../data/studio';
+import Base from '../layouts/Base.astro';
+import { absolute, asset, link, UI, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  game: Game;
+}
+const { lang, game: g } = Astro.props;
+const t = UI[lang];
+const x = {
+  en: { shots: 'Straight from the game', fair: 'Fair play', faq: 'Questions', help: 'More help', next: 'Also from the polder', privacy: `Privacy in ${g.name}` },
+  nl: { shots: 'Zo uit het spel', fair: 'Eerlijk', faq: 'Vragen', help: 'Meer hulp', next: 'Ook uit de polder', privacy: `Privacy in ${g.name}` },
+}[lang];
+const url = absolute(link(lang, `games/${g.id}/`));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: g.name,
+  description: g.description[lang],
+  url,
+  image: absolute(asset(`og/${g.id}-${lang}.png`)),
+  genre: g.schemaGenre,
+  gamePlatform: ['iPhone', 'iPad'],
+  operatingSystem: 'iOS',
+  applicationCategory: 'GameApplication',
+  inLanguage: ['en', 'nl'],
+  playMode: 'SinglePlayer',
+  isAccessibleForFree: true,
+  publisher: { '@type': 'Organization', name: STUDIO.name, url: absolute(link('en')) },
+  ...(g.status === 'live' ? { installUrl: g.storeUrl } : {}),
+};
+const file = (id: string) => asset(`media/${g.id}/${id}-${lang}`);
+---
+
+<Base
+  lang={lang}
+  path={`games/${g.id}/`}
+  title={`${g.name}: ${g.subtitle[lang]}`}
+  description={g.description[lang]}
+  og={g.id}
+  theme={g.theme}
+  bodyClass={`game g-${g.id}`}
+  jsonLd={jsonLd}
+>
+  {g.id === 'snackbar-tycoon' && <div class="awning" aria-hidden="true" />}
+  <div class="wrap g-hero">
+    <div class="g-head">
+      <h1>{g.name}</h1>
+      <p class="action">{g.action[lang]}</p>
+      <div class="actions">
+        {g.demo && <button type="button" class="btn" data-demo={asset(g.demo)} data-close={t.closeDemo} data-wait={t.demoLoading} data-title={g.name}>{t.playDemo}</button>}
+        <Store game={g} lang={lang} />
+      </div>
+    </div>
+    <Clip game={g.id} clip="hero" lang={lang} label={g.heroAlt[lang]} eager />
+  </div>
+  {g.id === 'rocketbike' && <div class="lights" aria-hidden="true" />}
+  <div class="wrap feats">
+    {
+      g.clips.map((c) => (
+        <section class="feat">
+          <Clip game={g.id} clip={c.id} lang={lang} label={c.title[lang]} />
+          <div>
+            <h2>{c.title[lang]}</h2>
+            <p>{c.text[lang]}</p>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+  <section class="sec" aria-labelledby="shots">
+    <div class="wrap"><h2 id="shots">{x.shots}</h2></div>
+    <ul class="strip" tabindex="0" aria-labelledby="shots">
+      {g.shots.map((s) => (
+        <li><img src={`${file(s.id)}.webp`} srcset={`${file(s.id)}-640.webp 640w, ${file(s.id)}.webp 1728w`} sizes="(min-width: 820px) 640px, 78vw" width="1728" height="800" loading="lazy" decoding="async" alt={s.alt[lang]} /></li>
+      ))}
+    </ul>
+  </section>
+  <section class="wrap" aria-labelledby="fair">
+    <div class="panel fair">
+      <h2 id="fair" style="font: 400 clamp(27px, 4vw, 44px) / 1.08 var(--face)">{x.fair}</h2>
+      <ul>
+        {g.fair.free[lang].map((f) => (
+          <li><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M0 4h1v3h-1zM1 5h1v3h-1zM2 6h1v3h-1zM3 7h1v3h-1zM4 6h1v3h-1zM5 5h1v3h-1zM6 4h1v3h-1zM7 3h1v3h-1zM8 2h1v3h-1zM9 1h1v3h-1z" /></svg>{f}</li>
+        ))}
+      </ul>
+      <div>
+        <p>{g.fair.buy[lang]}</p>
+        <p>{g.fair.ads[lang]}</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap sec" aria-labelledby="faq">
+    <h2 id="faq">{x.faq}</h2>
+    <div class="faq">
+      {g.faq.map((f) => <details><summary>{f.q[lang]}</summary><p>{f.a[lang]}</p></details>)}
+    </div>
+    <p class="next">
+      <a href={link(lang, `support/#${g.id}`)}>{x.help}</a>
+      <a href={asset(`privacy/#${g.privacyId}`)}>{x.privacy}</a>
+    </p>
+    <h2 style="margin-top:64px">{x.next}</h2>
+    <div class="next">
+      {GAMES.filter((o) => o.id !== g.id).map((o) => <a class="btn" href={link(lang, `games/${o.id}/`)}>{o.name}</a>)}
+    </div>
+  </section>
+  {g.demo && <script>import '../scripts/demo';</script>}
+</Base>
