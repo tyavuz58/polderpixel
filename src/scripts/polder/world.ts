@@ -1,4 +1,4 @@
-/** Het landschap: één polder met zes plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
+/** Het landschap: één polder met zeven plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
 import { Group, type Mesh } from 'three';
 import { pixelWord } from '../../lib/pixels';
 import { Vox } from './voxels';
@@ -9,6 +9,7 @@ export const SPOT = {
   street: [205, 0, -40],
   dike: [110, 0, -150],
   gate: [22, 0, -95],
+  sea: [-178, 0, -170],
   mist: [-50, 0, -105],
 } as const;
 /** Grond die een plek zelf legt: x van, x tot, z van, z tot. */
@@ -18,6 +19,7 @@ const LAND: Record<keyof typeof SPOT, [number, number, number, number]> = {
   street: [-40, 40, -14, 48],
   dike: [-44, 44, -10, 34],
   gate: [-30, 30, -30, 48],
+  sea: [-46, 46, -40, 62],
   mist: [-34, 34, -30, 46],
 };
 
@@ -142,6 +144,10 @@ export interface World {
   hero: Group;
   blades: Group;
   monster: (kind: number) => Group;
+  /** Onderzeeër en duikklok van Fathomglow; beide in wereldmaten. */
+  sub: Group;
+  bell: Group;
+  swimmer: (kind: number) => Group;
 }
 
 function buildMill(root: Group): MillHead {
@@ -564,6 +570,102 @@ function monster(kind: number): Group {
   return g;
 }
 
+/** Fathomglow: de zeebodem, met je eigen aquarium onder een glazen koepel en een duikklok erboven. */
+function buildSea(root: Group): Pick<World, 'sub' | 'bell'> {
+  const g = new Group();
+  const v = new Vox();
+  const r = rnd(47);
+  for (let x = -46; x < 46; x++)
+    for (let z = -40; z < 62; z++) {
+      const wave = Math.sin(z * 0.55 + Math.sin(x * 0.16) * 2.4) > 0.45;
+      v.set(x, -1, z, wave ? pick([0x3f9c98, 0x47a8a2], r()) : pick([0x2b7a7e, 0x2f8286, 0x297478], r()));
+    }
+  // De koepel: ribben van licht op een gouden ring.
+  const R = 9.5;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    for (let j = 0; j < 12; j++) {
+      const b = ((j + 0.5) / 12) * (Math.PI / 2);
+      v.free([Math.cos(a) * Math.cos(b) * R, 0.6 + Math.sin(b) * R * 1.12, Math.sin(a) * Math.cos(b) * R], [0.32, 1.25 * (0.35 + Math.cos(b)), 0.32], 0x5dffd2, { glow: 0.9 });
+    }
+  }
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * Math.PI * 2;
+    v.free([Math.cos(a) * R, 0.1, Math.sin(a) * R], [1.5, 1, 1.5], i % 4 ? 0xb98a3a : 0xffe3a0, i % 4 ? {} : { glow: 1 });
+    if (i % 2) v.free([Math.cos(a) * R * 0.72, 0.6 + R * 0.78, Math.sin(a) * R * 0.72], [1.1, 0.24, 1.1], 0x5dffd2, { glow: 0.7 });
+  }
+  v.free([0, R * 1.12 + 1.1, 0], [2.2, 0.8, 2.2], 0xb98a3a).free([0, R * 1.12 + 2, 0], [1, 1.2, 1], 0xffd27a, { glow: 0.5 });
+  // Erin: een kasteeltje, een boog, koraal en een paar bewoners.
+  v.box(-1, 0, -3, 4, 5, 3, 0xe6d4f2).box(-3, 0, -2, 2, 7, 2, 0xd6bfe8).box(3, 0, -2, 2, 6, 2, 0xd6bfe8).box(-3, 7, -2, 2, 1, 2, 0xff8fa8).box(3, 6, -2, 2, 1, 2, 0xff8fa8).box(0, 1, 0, 2, 2, 1, 0xffc56b, { glow: 1 });
+  v.box(-6, 0, 2, 1, 4, 1, 0x9fb7b2).box(-3, 0, 2, 1, 4, 1, 0x9fb7b2).box(-6, 4, 2, 4, 1, 1, 0x9fb7b2);
+  for (const [x, z, c] of [[5, 3, 0xff7d8f], [3.4, 5, 0xffb259], [-1, 5.4, 0xc58bff], [6.4, 0.4, 0x7dffb0]] as const) v.free([x, 1, z], [0.6, 2.2, 0.6], c, { glow: 0.5 }).free([x + 0.7, 1.4, z], [0.9, 0.5, 0.5], c, { glow: 0.5 }).free([x - 0.6, 1.9, z], [0.8, 0.5, 0.5], c, { glow: 0.5 });
+  for (const [x, y, z, c] of [[-3, 8.4, 3, 0xff9ac0], [2.6, 8.8, 2, 0xffe06a], [4.6, 6, 4, 0x7de8ff], [-5, 6.4, 3.4, 0xb79bff], [0.4, 6.6, 4.6, 0x8dffa8]] as const) v.free([x, y, z], [1.3, 0.9, 0.7], c, { glow: 0.8 }).free([x - 0.95, y, z], [0.5, 0.8, 0.3], c, { glow: 0.6 }).free([x + 0.4, y + 0.12, z + 0.38], [0.24, 0.32, 0.1], 0x10222c);
+  // Zeewier, keien en lichtgevende planten.
+  for (let i = 0; i < 46; i++) {
+    const a = r() * Math.PI * 2;
+    const d = 17 + r() * 22;
+    const x = Math.cos(a) * d;
+    const z = Math.sin(a) * d * 0.9 - 4;
+    if (z > 6 && Math.abs(x) < 20) continue;
+    const n = 5 + Math.floor(r() * 9);
+    for (let y = 0; y < n; y++) v.free([x + Math.sin(y * 0.7 + i) * 0.4, y * 1.7 + 0.8, z], [0.45, 1.8, 0.3], pick([0x1f6b4a, 0x2a8058, 0x18583f], r()), { sway: y * 0.09 }).free([x + (y % 2 ? 0.8 : -0.8), y * 1.7 + 1.2, z], [1.3, 0.35, 0.3], 0x2f8f60, { sway: y * 0.09 });
+  }
+  for (const [x, z, s] of [[-24, -14, 5], [26, -18, 6], [-31, 8, 4], [30, 10, 5], [18, 22, 2.4], [-17, 25, 2.8], [-14, -26, 5], [13, -28, 6]] as const)
+    v.free([x, s * 0.35, z], [s * 1.7, s * 1.1, s * 1.4], 0x2d5f70).free([x + s * 0.2, s * 1.05, z], [s * 1.1, s * 0.6, s], 0x38707f).free([x - s * 0.7, s * 0.2, z + s * 0.4], [s * 0.8, s * 0.7, s * 0.8], 0x27566a);
+  for (const [x, z] of [[-12, 17], [14, 14], [-22, 2], [22, -4], [6, 27], [-7, 30]] as const) v.free([x, 0.6, z], [0.3, 1.6, 0.3], 0x2a8058, { sway: 0.1 }).free([x, 1.6, z], [1, 1, 1], 0x8dffa8, { glow: 1, sway: 0.15 }).free([x + 0.9, 1.1, z + 0.2], [0.7, 0.7, 0.7], 0x8dffa8, { glow: 1, sway: 0.1 });
+  g.add(v.mesh());
+  g.position.set(...SPOT.sea);
+  root.add(g);
+
+  // De gele onderzeeër, kijkt naar rechts.
+  const sub = new Group();
+  sub.add(
+    new Vox(0.02)
+      .free([0, 0, 0], [4.2, 2.4, 2.4], 0xffc21a, { glow: 0.5 }).free([0, 0, 0], [3.2, 3, 2.2], 0xffcf4a, { glow: 0.5 }).free([-2.5, 0, 0], [1.2, 1.5, 1.5], 0xf2a712, { glow: 0.5 }).free([-0.2, 1.9, 0], [1.5, 1, 1.2], 0xffc21a, { glow: 0.5 }).free([0.3, 2.9, 0], [0.3, 1.2, 0.3], 0xb9772a).free([0.6, 3.4, 0], [0.8, 0.35, 0.35], 0xb9772a)
+      .free([0.9, 0.2, 1.25], [1.7, 1.7, 0.3], 0xe8fff8, { glow: 0.7 }).free([1.1, 0.2, 1.42], [0.9, 0.9, 0.14], 0x1d5f6a).free([1.25, 0.4, 1.5], [0.34, 0.34, 0.1], 0xffffff, { glow: 1 })
+      .free([-3.3, 0.9, 0], [0.4, 1.3, 0.5], 0xff5d73, { glow: 0.5 }).free([-3.3, -0.9, 0], [0.4, 1.3, 0.5], 0xff5d73, { glow: 0.5 }).free([-1.2, -0.4, 1.4], [1.2, 0.4, 0.8], 0xff5d73, { glow: 0.5 })
+      .free([2.4, -0.7, 0], [0.8, 0.8, 0.8], 0xfff3c4, { glow: 1 })
+      .mesh(),
+  );
+  root.add(sub);
+  // De duikklok aan zijn kabel.
+  const bell = new Group();
+  const b = new Vox();
+  for (const [y, s, c] of [[0, 5.6, 0xa87a30], [1, 4.8, 0xc7963f], [2, 4.4, 0xc7963f], [3, 4, 0xd3a24a], [4, 3, 0xd3a24a], [5, 1.6, 0xa87a30]] as const) b.free([0, y, 0], [s, 1, s], c);
+  for (const x of [-1.2, 0, 1.2]) b.free([x, 2.2, 2.25], [0.7, 0.8, 0.2], 0xfff0b8, { glow: 1 });
+  b.free([0, -0.7, 0], [3, 0.5, 3], 0xffe9a8, { glow: 1 }).free([0, 26, 0], [0.25, 42, 0.25], 0x173b44);
+  bell.add(b.mesh());
+  root.add(bell);
+  return { sub, bell };
+}
+
+/** Wezens in de slinger: kwal, visje, zeepaardje, inktvis en zeester. */
+function swimmer(kind: number): Group {
+  const g = new Group();
+  const v = new Vox(0.03);
+  const eyes = (x: number, y: number, z: number, d = 0.42): void => {
+    for (const s of [-d, d]) v.free([x + s, y, z], [0.32, 0.46, 0.14], 0x10222c).free([x + s + 0.06, y + 0.12, z + 0.06], [0.13, 0.15, 0.1], 0xffffff, { glow: 1 });
+  };
+  if (kind === 0) {
+    v.free([0, 0.5, 0], [2.2, 1.1, 2.1], 0x6affd6, { glow: 0.75 }).free([0, 1.2, 0], [1.5, 0.5, 1.4], 0x9dffe6, { glow: 0.75 });
+    for (const [x, z] of [[-0.8, 0.5], [0, 0.7], [0.8, 0.5], [-0.4, -0.6], [0.5, -0.6]] as const) v.free([x, -0.9, z], [0.22, 1.8, 0.22], 0x3fd8b4, { glow: 0.6, sway: 0.1 });
+    eyes(0, 0.45, 1.06);
+  } else if (kind === 1) {
+    v.free([0, 0, 0], [2.2, 1.6, 0.9], 0x7de8ff, { glow: 0.65 }).free([-1.5, 0, 0], [0.7, 1.7, 0.4], 0x4fc4ee, { glow: 0.6 }).free([0, 1, 0], [1, 0.5, 0.4], 0x4fc4ee, { glow: 0.6 }).free([0.55, 0.2, 0.48], [0.4, 0.5, 0.1], 0x10222c);
+  } else if (kind === 2) {
+    v.free([0, 1, 0], [1.2, 1.1, 1], 0xffe06a, { glow: 0.6 }).free([0.9, 0.8, 0], [0.9, 0.5, 0.5], 0xffd040, { glow: 0.6 }).free([-0.1, -0.2, 0], [1.1, 1.5, 0.9], 0xffd040, { glow: 0.55 }).free([-0.1, -1.3, 0], [0.7, 0.9, 0.6], 0xf5b52a, { glow: 0.5 }).free([0.4, -1.8, 0], [0.8, 0.4, 0.5], 0xf5b52a, { glow: 0.5 }).free([-0.8, 0.1, 0], [0.4, 0.9, 0.3], 0xff9a5a, { glow: 0.6 }).free([0.2, 1.2, 0.52], [0.3, 0.4, 0.1], 0x10222c);
+  } else if (kind === 3) {
+    v.free([0, 0.6, 0], [1.9, 1.8, 1.7], 0xff8fc0, { glow: 0.6 });
+    for (const x of [-0.9, -0.3, 0.3, 0.9]) v.free([x, -0.8, 0.2], [0.38, 1.3, 0.5], 0xe870a8, { glow: 0.55, sway: 0.08 });
+    eyes(0, 0.7, 0.88);
+  } else {
+    v.free([0, 0, 0], [1.4, 1.4, 0.7], 0xffa04a, { glow: 0.6 }).free([0, 1, 0], [0.7, 0.9, 0.6], 0xffb868, { glow: 0.6 }).free([-1.1, 0.2, 0], [0.9, 0.7, 0.6], 0xffb868, { glow: 0.6 }).free([1.1, 0.2, 0], [0.9, 0.7, 0.6], 0xffb868, { glow: 0.6 }).free([-0.6, -1, 0], [0.7, 0.8, 0.6], 0xffb868, { glow: 0.6 }).free([0.6, -1, 0], [0.7, 0.8, 0.6], 0xffb868, { glow: 0.6 });
+    eyes(0, 0.1, 0.4, 0.3);
+  }
+  g.add(v.mesh());
+  return g;
+}
+
 function buildMist(root: Group): void {
   const g = new Group();
   const v = new Vox(0.02);
@@ -673,8 +775,10 @@ export async function buildWorld(breathe: () => Promise<void>): Promise<World> {
   await breathe();
   const gate = buildGate(root);
   await breathe();
+  const sea = buildSea(root);
+  await breathe();
   buildMist(root);
   const clouds = buildClouds(root);
   await breathe();
-  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster };
+  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster, ...sea, swimmer };
 }

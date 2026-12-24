@@ -41,6 +41,7 @@ const LOOK: Record<string, Look> = {
   'snackbar-tycoon': { top: 0x15122c, mid: 0x6a3a55, sun: 0xc48c84, amb: 0x7a6684, at: [-0.5, -0.2, -1], disc: 0, stars: 0.8, glow: 1, fog: 0.0075, wave: 0.6 },
   'polder-guard': { top: 0x12384a, mid: 0x8fb5ac, sun: 0x98a391, amb: 0x6e858c, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.6, fog: 0.0085, wave: 1.5 },
   breaklight: { top: 0x120a26, mid: 0x43287c, sun: 0xa79cc4, amb: 0x81789f, at: [0, -0.3, -1], disc: 0, stars: 1, glow: 1, fog: 0.0095, wave: 0.5 },
+  fathomglow: { top: 0x2aa39c, mid: 0x0b4c5a, sun: 0xe6dcc0, amb: 0x86a8a8, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 1, fog: 0.0125, wave: 0.5 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -62,6 +63,7 @@ const SHOTS: Shot[] = [
   { world: 'snackbar-tycoon', spot: SPOT.street, pos: [-3, 8.5, 30], look: [-0.5, 7, -4], tall: [0, 0.36], wide: [-0.34, 0], span: 50, pol: [7.5, 4.6, -4] },
   { world: 'polder-guard', spot: SPOT.dike, pos: [3, 17, 38], look: [0, 3.4, 0], tall: [0, 0.4], wide: [0.3, 0.08], span: 40, pol: [-7, 5, -2] },
   { world: 'breaklight', spot: SPOT.gate, pos: [-3, 17, 46], look: [0, 7.5, 0], tall: [0, 0.38], wide: [-0.34, 0], span: 44, pol: [-6.5, 0.3, 14] },
+  { world: 'fathomglow', spot: SPOT.sea, pos: [4, 13, 48], look: [0, 9.5, 0], tall: [0, 0.4], wide: [0.32, 0.02], span: 46, pol: [-11, 0.4, 13] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -286,6 +288,48 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
       slay(f);
     }
   };
+  // Fathomglow: de onderzeeër trekt rondjes, met een slinger van wezens achter zich aan.
+  interface Swimmer { g: Group; /** 0 = los, 1 = in de slinger. */ k: number; on: boolean; out: number }
+  const swimmers: Swimmer[] = Array.from({ length: 12 }, (_, i) => {
+    const g = world.swimmer(i % 5);
+    scene.add(g);
+    return { g, k: i < 6 ? 1 : 0, on: i < 6, out: 0 };
+  });
+  /** Volgorde in de slinger. */
+  const chain: Swimmer[] = swimmers.slice(0, 6);
+  const DOME = add(SPOT.sea, [0, 0, 0]);
+  const BELL = add(SPOT.sea, [0, 19, 1]);
+  let turn = 6;
+  let alone = 0;
+  let rescued = 0;
+  let ring = 0;
+  /** De baan om de koepel heen: `u` = hoek. */
+  const swim = (u: number, out: Vector3): Vector3 => out.set(DOME.x + Math.sin(u) * 14, 8.5 + Math.sin(u * 2 + 0.6) * 4.2, DOME.z + 5 + Math.cos(u) * 11);
+  const glitter = (at: Vector3, n: number, c: number): void => {
+    for (let i = 0; i < n; i++) sparks.emit(at, [(Math.random() - 0.5) * 9, (Math.random() - 0.3) * 9, (Math.random() - 0.5) * 9], { c: i % 3 ? c : 0xffffff, glow: 1, life: 0.7, s: [0.4, 0.4, 0.4] });
+  };
+  /** Lok de losse wezens die het dichtst bij `near` zwemmen. Is iedereen mee, dan gaat de slinger naar huis. */
+  const lure = (near: Vector3, n: number): void => {
+    const loose = swimmers.filter((s) => !s.on && s.out <= 0).sort((a, b) => a.g.position.distanceTo(near) - b.g.position.distanceTo(near)).slice(0, n);
+    loose.forEach((s, i) => {
+      s.on = true;
+      chain.push(s);
+      glitter(s.g.position, 8, 0x5dffd2);
+      setTimeout(() => sound.tone(330 * Math.pow(2, (chain.length + i) / 7), 330 * Math.pow(2, (chain.length + i) / 7), 0.4, 0.16, 'sine'), i * 110);
+    });
+    if (loose.length || chain.length < 9) return;
+    // De duikklok brengt ze thuis; twee blijven er bij je.
+    ring = 1;
+    sound.tone(523, 1046, 0.6, 0.25, 'sine');
+    glitter(BELL, 30, 0xffe9a8);
+    for (const s of chain.splice(2)) {
+      rescued++;
+      glitter(s.g.position, 4, 0xffe9a8);
+      s.on = false;
+      s.k = 0;
+      s.out = 0.8 + Math.random() * 1.6;
+    }
+  };
   const act: Record<string, (down: boolean, e?: PointerEvent) => void> = {
     night: (down) => {
       if (down) gust = Math.min(1.4, gust + 0.75);
@@ -307,6 +351,12 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (!e) { thunder(HERO); return; }
     ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
     thunder(ray.ray.intersectPlane(ground, new Vector3()) ?? HERO);
+  };
+  act['fathomglow'] = (down, e) => {
+    if (!down) return;
+    if (!e) { lure(world.sub.position, 3); return; }
+    ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
+    lure(ray.ray.at(46, new Vector3()), 3);
   };
   for (const [name, fn] of Object.entries(act)) {
     const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
@@ -415,7 +465,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     blend(U.uAmb.value, L.amb, L.amb, 0);
     U.uGlow.value = L.glow;
     // In de mist blaast de wind het zicht een stukje open.
-    const inMist = clamp(1 - Math.abs(t - 5));
+    const inMist = clamp(1 - Math.abs(t - 6));
     U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
     U.uWave.value = L.wave;
     U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
@@ -500,6 +550,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (Math.abs(t - 2) < 0.95) kitchen(dt);
     if (Math.abs(t - 3) < 0.95) storm(dt);
     if (Math.abs(t - 4) < 0.95) ruin(dt * slow);
+    if (Math.abs(t - 5) < 0.95) deep(dt * slow);
     rain.mesh.visible = Math.abs(t - 3) < 0.8;
 
     const g = Math.abs(U.uWind.value);
@@ -650,6 +701,39 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     });
   };
 
+  const deep = (dt: number): void => {
+    turn += dt * 0.42;
+    alone += dt;
+    // Vanzelf komt er af en toe eentje bij, zodat je ziet wat er gebeurt.
+    if (alone > 4.5) { alone = 0; if (chain.length < 8) lure(world.sub.position, 1); }
+    const sub = world.sub;
+    swim(turn, sub.position);
+    swim(turn + 0.06, tmp).sub(sub.position);
+    // Draait mee met de bocht, maar het grote oog blijft naar je toe.
+    const right = tmp.x >= 0 ? 1 : -1;
+    sub.scale.x += (right - sub.scale.x) * (1 - Math.exp(-dt * 6 - 0.02));
+    if (Math.abs(sub.scale.x) < 0.05) sub.scale.x = 0.05 * right;
+    sub.rotation.z = clamp(tmp.y * 0.7, -0.4, 0.4) * right;
+    ring = Math.max(0, ring - dt * 0.8);
+    world.bell.position.copy(BELL);
+    world.bell.rotation.z = Math.sin(time * (ring > 0 ? 7 : 0.8)) * (0.03 + ring * 0.2);
+    swimmers.forEach((s, n) => {
+      if (s.out > 0) { s.out -= dt; s.g.visible = false; return; }
+      s.g.visible = true;
+      s.k += ((s.on ? 1 : 0) - s.k) * (1 - Math.exp(-dt * 3));
+      // Los: rustig dobberen op een eigen plek in een wijde kring.
+      const a = n * 2.4 + Math.sin(time * 0.2 + n) * 0.25;
+      tmp.set(DOME.x + Math.cos(a) * (17 + (n % 3) * 3), 5 + ((n * 3.7) % 13) + Math.sin(time * 0.9 + n) * 0.8, DOME.z + 2 + Math.sin(a) * 9);
+      const place = chain.indexOf(s);
+      if (place >= 0) tmp.lerp(swim(turn - 0.34 - place * 0.2, p), smooth(clamp(s.k)));
+      s.g.position.copy(tmp);
+      s.g.position.y += Math.sin(time * 3 + n) * 0.25;
+      s.g.rotation.set(0, Math.sin(time * 0.7 + n) * 0.35, Math.sin(time * 2.1 + n) * 0.12);
+    });
+    if (Math.random() < dt * 5) sparks.emit(sub.position, [(Math.random() - 0.5) * 1.5, 3 + Math.random() * 2, 0.5], { c: 0xc8fff2, glow: 0.8, life: 1.6, s: [0.34, 0.34, 0.34] });
+    if (Math.random() < dt * 4) sparks.emit(add(SPOT.sea, [(Math.random() - 0.5) * 50, 1, (Math.random() - 0.5) * 30]), [0, 4, 0], { c: 0x9fe8dc, glow: 0.6, life: 3, s: [0.3, 0.3, 0.3] });
+  };
+
   // ---------------------------------------------------------------- lus
   let raf = 0;
   let prev = 0;
@@ -703,7 +787,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
           charge = day = dawnNow;
           for (let s = 0; s < secs * 30; s++) frame(1 / 30);
         },
-        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
       },
     });
   }

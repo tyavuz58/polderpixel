@@ -24,7 +24,7 @@ export interface Shot {
 /** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
 type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -41,8 +41,8 @@ export type Game = Store & {
   heroAlt: T;
   clips: [Clip, Clip, Clip];
   shots: Shot[];
-  /** Je speelt het rechtop: de schermfoto's zijn dan ook staand. */
-  upright?: true;
+  /** Je speelt het rechtop: de schermfoto's zijn dan ook staand, 804 breed. */
+  upright?: { height: number };
   /** De reis door het spel: steden of kaarten, in volgorde. */
   route?: { title: T; stops: TL };
   fair: { free: TL; buy: T; ads: T };
@@ -392,7 +392,7 @@ export const GAMES: Game[] = [
         },
       },
     ],
-    upright: true,
+    upright: { height: 1608 },
     shots: [
       { id: 'gate', alt: { en: 'The camp in front of the glowing gate', nl: 'Het kamp voor de gloeiende poort' } },
       { id: 'horde', alt: { en: 'Vela in the middle of a horde of monsters', nl: 'Vela midden in een horde monsters' } },
@@ -438,6 +438,101 @@ export const GAMES: Game[] = [
       },
     ],
   },
+  {
+    id: 'fathomglow',
+    name: 'Fathomglow',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'fathomglow',
+    genre: { en: 'Diving adventure', nl: 'Duikavontuur' },
+    schemaGenre: 'Adventure',
+    subtitle: { en: 'Dive with a string of light', nl: 'Duik met een slinger van licht' },
+    action: {
+      en: 'Drag with one finger, charm glowing creatures into swimming along and bring them all home safely.',
+      nl: 'Sleep met één vinger, verleid lichtgevende wezens om mee te zwemmen en breng ze veilig thuis.',
+    },
+    description: {
+      en: 'Take a tiny submarine down into the dark. The longer your string of light, the prettier it gets. And the more dangerous.',
+      nl: 'Duik met een piepkleine onderzeeër de donkere diepte in. Hoe langer je slinger van licht, hoe mooier. En hoe gevaarlijker.',
+    },
+    theme: '#07323a',
+    heroAlt: {
+      en: 'Gameplay: a small yellow submarine swims through the dark sea with a long string of glowing creatures behind it.',
+      nl: 'Spelbeeld: een kleine gele onderzeeër zwemt door de donkere zee, met een lange slinger van lichtgevende wezens erachter.',
+    },
+    clips: [
+      {
+        id: 'lure',
+        title: { en: 'Stay close and they follow', nl: 'Blijf dichtbij, dan volgen ze' },
+        text: {
+          en: 'There are forty creatures, each with a mind of its own. One flees when you come too fast. Another only comes when you hold still.',
+          nl: 'Er zijn veertig wezens, elk met een eigen karakter. De een vlucht als je te snel komt. De ander komt pas als je stilhangt.',
+        },
+      },
+      {
+        id: 'home',
+        title: { en: 'Head home, or go deeper?', nl: 'Naar huis, of nog dieper?' },
+        text: {
+          en: 'A diving bell brings everyone home safely. But rarer creatures live further down, and a long string stands out.',
+          nl: 'Een duikklok brengt iedereen veilig thuis. Maar dieper wonen zeldzamere wezens, en een lange slinger valt op.',
+        },
+      },
+      {
+        id: 'aquarium',
+        title: { en: 'Your own aquarium', nl: 'Je eigen aquarium' },
+        text: {
+          en: 'Everyone you rescue swims around at your place. Decorate your dome with plants, ruins and lights.',
+          nl: 'Alles wat je redt, zwemt bij jou thuis rond. Richt je koepel in met planten, ruïnes en lampen.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'string', alt: { en: 'The submarine with twelve creatures on its string', nl: 'De onderzeeër met twaalf wezens in de slinger' } },
+      { id: 'charm', alt: { en: 'Charming creatures with the lamp in the Kelp Forest', nl: 'Wezens lokken met de lamp in het Zeewierwoud' } },
+      { id: 'dome', alt: { en: 'Your own aquarium under the diving bell', nl: 'Je eigen aquarium onder de duikklok' } },
+      { id: 'giant', alt: { en: 'The sleeping giant in the Sunken City', nl: 'De slapende reus in de Verzonken Stad' } },
+      { id: 'logbook', alt: { en: 'The logbook with all forty creatures', nl: 'Het logboek met alle veertig wezens' } },
+    ],
+    fair: {
+      free: {
+        en: ['Works without internet', 'No ads while you dive', 'Paying never makes a dive easier', 'No surprise boxes for real money'],
+        nl: ['Werkt zonder internet', 'Geen reclame tijdens het duiken', 'Betalen maakt een duik nooit makkelijker', 'Geen kisten met een verrassing voor echt geld'],
+      },
+      buy: {
+        en: 'Fathomglow is free. You can buy moonstones and a starter pack, but everything in the game can be earned without paying.',
+        nl: 'Fathomglow is gratis. Je kunt maanstenen en een starterspakket kopen, maar alles in het spel is ook zonder geld te halen.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between dives are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de duiken.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'What happens when I get hit?', nl: 'Wat gebeurt er als ik word geraakt?' },
+        a: {
+          en: 'You lose a few creatures from your string. Win them back quickly! Nobody ever dies, and no dive is ever for nothing.',
+          nl: 'Je raakt een paar wezens uit je slinger kwijt. Haal ze snel terug! Er gaat nooit iemand dood, en een duik is nooit voor niets.',
+        },
+      },
+      {
+        q: { en: 'What is the Daily Dive?', nl: 'Wat is de Dagduik?' },
+        a: {
+          en: 'Every day everyone dives in exactly the same sea. If you like, you can see where you stand through Game Center.',
+          nl: 'Elke dag duikt iedereen in precies dezelfde zee. Als je wilt, zie je via Game Center waar je staat.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Tap “Restore purchases”. You will find it in the shop, under Moonstones, and in Settings. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat in de winkel bij Maanstenen en in de instellingen. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
 ];
 
 /** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
@@ -461,13 +556,6 @@ export const UPCOMING: { name: string; text: T }[] = [
     text: {
       en: 'Send boats full of bulbs around the field and open a sluice at the right moment. Then the field bursts into bloom.',
       nl: 'Stuur bootjes vol bollen rond het veld en zet op het juiste moment een sluis open. Dan komt het veld in bloei.',
-    },
-  },
-  {
-    name: 'Fathomglow',
-    text: {
-      en: 'Dive with a string of light. Charm glowing creatures into swimming along and bring them all home safely.',
-      nl: 'Duik met een slinger van licht. Verleid lichtgevende wezens om mee te zwemmen en breng ze veilig thuis.',
     },
   },
 ];

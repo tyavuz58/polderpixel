@@ -84,7 +84,7 @@ const file = (id: string) => asset(`media/${g.id}/${id}-${lang}`);
     <div class="wrap"><h2 id="shots">{x.shots}</h2></div>
     <ul class:list={['strip', g.upright && 'is-upright']} tabindex="0" aria-labelledby="shots">
       {g.shots.map((s) => (
-        <li><img src={`${file(s.id)}.webp`} srcset={`${file(s.id)}-640.webp ${g.upright ? 402 : 640}w, ${file(s.id)}.webp ${g.upright ? 804 : 1728}w`} sizes={g.upright ? '(min-width: 820px) 290px, 62vw' : '(min-width: 820px) 640px, 78vw'} width={g.upright ? 804 : 1728} height={g.upright ? 1608 : 800} loading="lazy" decoding="async" alt={s.alt[lang]} /></li>
+        <li><img src={`${file(s.id)}.webp`} srcset={`${file(s.id)}-640.webp ${g.upright ? 402 : 640}w, ${file(s.id)}.webp ${g.upright ? 804 : 1728}w`} sizes={g.upright ? '(min-width: 820px) 290px, 62vw' : '(min-width: 820px) 640px, 78vw'} width={g.upright ? 804 : 1728} height={g.upright?.height ?? 800} loading="lazy" decoding="async" alt={s.alt[lang]} /></li>
       ))}
     </ul>
   </section>
