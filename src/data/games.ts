@@ -445,8 +445,8 @@ export const UPCOMING: { name: string; text: T }[] = [
   {
     name: 'Delft Tiles',
     text: {
-      en: 'A tile puzzle in Delft blue. With every step you fix up an old canal house.',
-      nl: 'Een tegelpuzzel in Delfts blauw. Stap voor stap knap je een oud grachtenpand op.',
+      en: 'A sliding puzzle. Slide every tile across the wooden floor and out through the door in its own colour.',
+      nl: 'Een schuifpuzzel. Schuif elke tegel over de houten vloer, door de deur in zijn eigen kleur.',
     },
   },
   {
