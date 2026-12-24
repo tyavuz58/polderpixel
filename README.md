@@ -1,6 +1,6 @@
 # polderpixel
 
-De website van PolderPixelStudio: https://tyavuz58.github.io/polderpixel/
+De website van PolderPixelStudio: https://polderpixelstudio.com/
 
 Deze repo is **openbaar**. Zet er geen broncode van de spellen, sleutels of interne documenten in.
 
@@ -19,8 +19,8 @@ Zet dat op `main`. Na een paar minuten staat overal de App Store-knop in plaats 
 
 De App Store verwijst hierheen:
 
-- `/polderpixel/` (ondersteuning)
-- `/polderpixel/privacy/` (privacybeleid)
+- `/` (ondersteuning)
+- `/privacy/` (privacybeleid)
 
 `privacy/index.html` is een kopie van `docs/privacy.html` uit de spellen (gemaakt met `npm run privacy`). Pas hem hier niet aan; vervang het hele bestand als het beleid
 verandert. De build neemt hem letterlijk mee en `npm run test:build` bewijst dat. Mislukt die test, dan gaat er niets live.
@@ -32,7 +32,7 @@ verandert. De build neemt hem letterlijk mee en `npm run test:build` bewijst dat
 
 ```sh
 npm ci
-npm run dev          # http://localhost:4321/polderpixel/
+npm run dev          # http://localhost:4321/
 npm run build        # maakt dist/
 npm run test:build   # adressen, links, talen, privacybeleid
 npm test             # klikt alles na op telefoon, tablet en computer
@@ -43,23 +43,15 @@ npm test             # klikt alles na op telefoon, tablet en computer
 Elke push naar `main` start `.github/workflows/site.yml`: controleren, bouwen, publiceren en daarna de echte adressen
 nakijken. Zet in GitHub onder *Settings → Pages → Source* de keuze op **GitHub Actions**.
 
-## Eigen domein
+## Domein
 
-1. Pas `site.config.ts` aan: `origin: 'https://jouwdomein.nl'` en `base: '/'`.
-2. Vul het domein in onder *Settings → Pages → Custom domain*.
-3. Werk de twee adressen bij in App Store Connect.
-
-GitHub stuurt het oude adres door naar het nieuwe.
+De site staat op https://polderpixelstudio.com/ (*Settings → Pages → Custom domain*). GitHub stuurt het oude adres vanzelf
+door. Verandert het domein ooit, pas dan `site.config.ts` aan en werk de adressen bij in App Store Connect.
 
 ## app-ads.txt
 
-`public/app-ads.txt` bevat de AdMob-regel. Reclamenetwerken lezen dit bestand alleen in de **hoofdmap** van een domein, dus
-niet op `tyavuz58.github.io/polderpixel/`. Er zijn twee manieren om het daar te krijgen:
-
-- een eigen domein aan deze site koppelen: dan staat het bestand vanzelf goed;
-- een openbare repo met de naam `tyavuz58.github.io` maken, met alleen een kopie van dit bestand en Pages aan.
-
-Zet daarna het adres van de site als marketing-URL bij de apps in App Store Connect.
+`public/app-ads.txt` bevat de AdMob-regel en staat op https://polderpixelstudio.com/app-ads.txt. Reclamenetwerken vinden het
+via de marketing-URL van de apps in App Store Connect.
 
 ## Wat staat waar
 
