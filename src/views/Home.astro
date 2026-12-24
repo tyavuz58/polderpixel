@@ -3,7 +3,7 @@ import Clip from '../components/Clip.astro';
 import PixelText from '../components/PixelText.astro';
 import Store from '../components/Store.astro';
 import Still from '../components/Still.astro';
-import { GAMES } from '../data/games';
+import { GAMES, UPCOMING } from '../data/games';
 import { STUDIO } from '../data/studio';
 import Base from '../layouts/Base.astro';
 import { absolute, asset, link, UI, type Lang } from '../lib/i18n';
@@ -16,30 +16,30 @@ const x = {
   en: {
     title: 'PolderPixelStudio: small games, big wind',
     description:
-      'A small game studio from the Netherlands. Meet Rocketbike, Snackbar Tycoon and Polder Guard: three small games for iPhone and iPad.',
+      'A small game studio from the Netherlands. Meet Rocketbike, Snackbar Tycoon, Polder Guard and Breaklight: small games for iPhone and iPad.',
     h1: 'Small games. Big wind.',
     lead: 'We make games you understand in one second and still want to play an hour later.',
     mistTitle: 'In the workshop',
-    mist: 'More games are taking shape in the fog. You will see them when they are fun.',
+    mist: 'More games are taking shape in the fog. These three are on the workbench right now.',
     studioTitle: 'Hello from the polder',
     studio: 'PolderPixelStudio is a small game studio from the Netherlands. A question, a bug or an idea? We would love to hear it.',
     support: 'Help and contact',
     sound: 'Sound',
-    toys: { night: 'Make some wind', rocketbike: 'Hold to fly', 'snackbar-tycoon': 'Toss the fries', 'polder-guard': 'Build a windmill' },
+    toys: { night: 'Make some wind', rocketbike: 'Hold to fly', 'snackbar-tycoon': 'Toss the fries', 'polder-guard': 'Build a windmill', breaklight: 'Thunderstrike' },
   },
   nl: {
     title: 'PolderPixelStudio: kleine spellen, grote wind',
     description:
-      'Een kleine spellenstudio uit Nederland. Ontdek Rocketbike, Snackbar Tycoon en Polder Guard: drie kleine spellen voor iPhone en iPad.',
+      'Een kleine spellenstudio uit Nederland. Ontdek Rocketbike, Snackbar Tycoon, Polder Guard en Breaklight: kleine spellen voor iPhone en iPad.',
     h1: 'Kleine spellen. Grote wind.',
     lead: 'We maken spellen die je in één seconde snapt en na een uur nog steeds wilt spelen.',
     mistTitle: 'In de werkplaats',
-    mist: 'In de mist staan nieuwe spellen in de steigers. Je ziet ze zodra ze leuk zijn.',
+    mist: 'In de mist staan nieuwe spellen in de steigers. Aan deze drie wordt nu gebouwd.',
     studioTitle: 'Groeten uit de polder',
     studio: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. Een vraag, een fout of een idee? We horen het graag.',
     support: 'Hulp en contact',
     sound: 'Geluid',
-    toys: { night: 'Maak wind', rocketbike: 'Houd vast en vlieg', 'snackbar-tycoon': 'Schud de friet', 'polder-guard': 'Bouw een molen' },
+    toys: { night: 'Maak wind', rocketbike: 'Houd vast en vlieg', 'snackbar-tycoon': 'Schud de friet', 'polder-guard': 'Bouw een molen', breaklight: 'Donderslag' },
   },
 }[lang];
 const jsonLd = {
@@ -92,6 +92,9 @@ const jsonLd = {
     <div class="text">
       <PixelText text={x.mistTitle} />
       <p>{x.mist}</p>
+      <ul class="bench">
+        {UPCOMING.map((u) => <li><h3>{u.name}</h3><p>{u.text[lang]}</p></li>)}
+      </ul>
     </div>
   </section>
   <section class="world w-studio" data-world="studio">

@@ -40,6 +40,7 @@ const LOOK: Record<string, Look> = {
   rocketbike: { top: 0x2e2a5c, mid: 0xe79a86, sun: 0xe99a78, amb: 0x857aa8, at: [0.25, 0.2, -1], disc: 1.25, stars: 0.25, glow: 1, fog: 0.0065, wave: 0.8 },
   'snackbar-tycoon': { top: 0x15122c, mid: 0x6a3a55, sun: 0xc48c84, amb: 0x7a6684, at: [-0.5, -0.2, -1], disc: 0, stars: 0.8, glow: 1, fog: 0.0075, wave: 0.6 },
   'polder-guard': { top: 0x12384a, mid: 0x8fb5ac, sun: 0x98a391, amb: 0x6e858c, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.6, fog: 0.0085, wave: 1.5 },
+  breaklight: { top: 0x120a26, mid: 0x43287c, sun: 0xa79cc4, amb: 0x81789f, at: [0, -0.3, -1], disc: 0, stars: 1, glow: 1, fog: 0.0095, wave: 0.5 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -60,6 +61,7 @@ const SHOTS: Shot[] = [
   { world: 'rocketbike', spot: SPOT.canal, pos: [4, 9, 37], look: [0, 6.5, 0], tall: [0, 0.36], wide: [0.3, 0.04], span: 40, pol: [16, 0.4, 11] },
   { world: 'snackbar-tycoon', spot: SPOT.street, pos: [-3, 8.5, 30], look: [-0.5, 7, -4], tall: [0, 0.36], wide: [-0.34, 0], span: 50, pol: [7.5, 4.6, -4] },
   { world: 'polder-guard', spot: SPOT.dike, pos: [3, 17, 38], look: [0, 3.4, 0], tall: [0, 0.4], wide: [0.3, 0.08], span: 40, pol: [-7, 5, -2] },
+  { world: 'breaklight', spot: SPOT.gate, pos: [-3, 17, 46], look: [0, 7.5, 0], tall: [0, 0.38], wide: [-0.34, 0], span: 44, pol: [-6.5, 0.3, 14] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -252,6 +254,38 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (p) build(p.x - SPOT.dike[0], p.z - SPOT.dike[2]);
   };
   let spare = 0;
+  // Breaklight: monsters lopen op de held af, de zwaarden draaien vanzelf.
+  interface Foe { g: Group; a: number; d: number; v: number; out: number }
+  const foes: Foe[] = Array.from({ length: 16 }, (_, i) => {
+    const g = world.monster([0, 1, 0, 3, 2][i % 5] ?? 0);
+    scene.add(g);
+    return { g, a: i * 2.4, d: 9 + ((i * 5) % 17), v: 1.8 + (i % 4) * 0.4, out: 0 };
+  });
+  const HERO = add(SPOT.gate, [0, 0, 4]);
+  let slain = 0;
+  let zap = 0;
+  const slay = (f: Foe): void => {
+    f.out = 0.9 + Math.random();
+    slain++;
+    for (let c = 0; c < 8; c++) sparks.emit([f.g.position.x, 1.4, f.g.position.z], [(Math.random() - 0.5) * 13, 3 + Math.random() * 8, (Math.random() - 0.5) * 13], { c: c % 3 ? 0xb6ff2e : 0x4fd8ff, glow: 1, g: 20, life: 0.7, s: [0.55, 0.55, 0.55], floor: 0 });
+  };
+  /** Donderslag: bliksem raakt acht monsters, net als in het spel. `near` = waar je tikt. */
+  const thunder = (near: Vector3): void => {
+    const hit = foes.filter((f) => f.out <= 0).sort((a, b) => a.g.position.distanceTo(near) - b.g.position.distanceTo(near)).slice(0, 8);
+    zap = 1;
+    sound.tone(1400, 60, 0.35, 0.3, 'sawtooth');
+    let from = new Vector3(HERO.x + 1.9, 4.6, HERO.z + 0.5);
+    for (const f of hit) {
+      const to = f.g.position.clone().setY(1.6);
+      for (let n = 0; n < 9; n++) {
+        const p = from.clone().lerp(to, n / 8);
+        const j = n % 8 ? 1.1 : 0;
+        sparks.emit([p.x + (Math.random() - 0.5) * j, p.y + (Math.random() - 0.5) * j + Math.sin((n / 8) * Math.PI) * 1.2, p.z + (Math.random() - 0.5) * j], [0, 0, 0], { c: 0xc9f4ff, glow: 1, life: 0.4, s: [0.5, 0.5, 0.5], shrink: true });
+      }
+      from = to;
+      slay(f);
+    }
+  };
   const act: Record<string, (down: boolean, e?: PointerEvent) => void> = {
     night: (down) => {
       if (down) gust = Math.min(1.4, gust + 0.75);
@@ -267,6 +301,12 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
       if (e) tapDike(e.clientX, e.clientY);
       else build([-8, 6, -17, 15, 0][spare++ % 5] ?? 0, 9 + (spare % 3) * 2);
     },
+  };
+  act['breaklight'] = (down, e) => {
+    if (!down) return;
+    if (!e) { thunder(HERO); return; }
+    ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
+    thunder(ray.ray.intersectPlane(ground, new Vector3()) ?? HERO);
   };
   for (const [name, fn] of Object.entries(act)) {
     const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
@@ -375,7 +415,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     blend(U.uAmb.value, L.amb, L.amb, 0);
     U.uGlow.value = L.glow;
     // In de mist blaast de wind het zicht een stukje open.
-    const inMist = clamp(1 - Math.abs(t - 4));
+    const inMist = clamp(1 - Math.abs(t - 5));
     U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
     U.uWave.value = L.wave;
     U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
@@ -459,6 +499,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     else held = false;
     if (Math.abs(t - 2) < 0.95) kitchen(dt);
     if (Math.abs(t - 3) < 0.95) storm(dt);
+    if (Math.abs(t - 4) < 0.95) ruin(dt * slow);
     rain.mesh.visible = Math.abs(t - 3) < 0.8;
 
     const g = Math.abs(U.uWind.value);
@@ -584,6 +625,31 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     }
   };
 
+  const ruin = (dt: number): void => {
+    world.blades.rotation.y -= dt * 2.6;
+    zap = Math.max(0, zap - dt * 2.5);
+    world.hero.position.y = -0.5 + Math.abs(Math.sin(time * 3)) * 0.25 + zap * 1.2;
+    foes.forEach((f, n) => {
+      if (f.out > 0) {
+        f.out -= dt;
+        f.g.visible = false;
+        if (f.out <= 0) { f.a = Math.random() * Math.PI * 2; f.d = 20 + Math.random() * 7; }
+        return;
+      }
+      f.g.visible = true;
+      f.d -= dt * f.v;
+      const x = Math.cos(f.a) * f.d;
+      // Achter de held staat de poort: daar komen ze een beetje dichterbij vandaan.
+      const z = Math.sin(f.a) * f.d * (Math.sin(f.a) < 0 ? 0.62 : 0.9);
+      const up = Math.abs(Math.sin(time * 5 + n));
+      f.g.position.set(HERO.x + x, -0.5 + up * 0.5, HERO.z + z);
+      f.g.scale.set(1.08 - up * 0.1, 0.94 + up * 0.12, 1.08 - up * 0.1);
+      // Naar de held toe, maar het gezicht blijft zichtbaar.
+      f.g.rotation.y = Math.max(-0.8, Math.min(0.8, -x * 0.06));
+      if (Math.hypot(x, z) < 6.6) { slay(f); sound.tone(520, 180, 0.08, 0.05); }
+    });
+  };
+
   // ---------------------------------------------------------------- lus
   let raf = 0;
   let prev = 0;
@@ -637,7 +703,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
           charge = day = dawnNow;
           for (let s = 0; s < secs * 30; s++) frame(1 / 30);
         },
-        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
       },
     });
   }

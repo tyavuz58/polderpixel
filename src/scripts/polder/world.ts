@@ -1,4 +1,4 @@
-/** Het landschap: één polder met vijf plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
+/** Het landschap: één polder met zes plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
 import { Group, type Mesh } from 'three';
 import { pixelWord } from '../../lib/pixels';
 import { Vox } from './voxels';
@@ -8,6 +8,7 @@ export const SPOT = {
   canal: [110, 0, 30],
   street: [205, 0, -40],
   dike: [110, 0, -150],
+  gate: [22, 0, -95],
   mist: [-50, 0, -105],
 } as const;
 /** Grond die een plek zelf legt: x van, x tot, z van, z tot. */
@@ -16,6 +17,7 @@ const LAND: Record<keyof typeof SPOT, [number, number, number, number]> = {
   canal: [-44, 44, -20, 34],
   street: [-40, 40, -14, 48],
   dike: [-44, 44, -10, 34],
+  gate: [-30, 30, -30, 48],
   mist: [-34, 34, -30, 46],
 };
 
@@ -136,6 +138,10 @@ export interface World {
   basket: Group;
   slime: () => Group;
   tower: () => { root: Group; sails: Group };
+  /** Held in het midden van de ruïne, met zwaarden om zich heen. */
+  hero: Group;
+  blades: Group;
+  monster: (kind: number) => Group;
 }
 
 function buildMill(root: Group): MillHead {
@@ -464,6 +470,100 @@ function tower(): World['tower'] extends () => infer R ? R : never {
   return { root: g, sails: head.sails };
 }
 
+/** Breaklight: een ruïne in het bos, met een poort waar groen licht door de barst schijnt. */
+function buildGate(root: Group): Pick<World, 'hero' | 'blades'> {
+  const g = new Group();
+  const v = new Vox();
+  const r = rnd(31);
+  for (let x = -30; x < 30; x++)
+    for (let z = -30; z < 48; z++) {
+      const slab = Math.hypot(x, z - 4) < 13 && (x * 7 + z * 3) % 5 !== 0;
+      v.set(x, -1, z, slab ? pick([0x4a4468, 0x544d74, 0x413b5e], r()) : pick([0x24402c, 0x2b4a30, 0x1f3828, 0x33552f], r()));
+    }
+  const stone = [0x6a6390, 0x5c557f, 0x767099, 0x524b74];
+  // De poort: twee pilaren met een boog, en licht dat naar buiten breekt.
+  for (let x = -9; x <= 9; x++)
+    for (let y = 0; y < 21; y++) {
+      const d = y < 11 ? Math.abs(x) : Math.hypot(x, y - 11);
+      if (d > 9.6) continue;
+      if (d > 6) for (let z = -16; z < -11; z++) v.set(x, y, z, pick(stone, r()));
+      else v.set(x, y, -15, d > 4.6 ? 0x2f7a2c : d > 2.8 ? 0x63b52a : 0x9be82e, { glow: 1 });
+    }
+  for (const [x, y] of [[0, 20], [0, 19], [1, 18], [2, 18], [1, 17], [0, 16], [-1, 16], [0, 15]] as const) v.set(x, y, -11, 0xb6ff2e, { glow: 1 });
+  v.box(-11, 0, -17, 5, 2, 8, 0x4a4468).box(7, 0, -17, 5, 2, 8, 0x4a4468);
+  for (let i = 0; i < 4; i++) v.box(-6 + i, -1 + 0, -10 + i, 13 - i * 2, 1, 1, 0x86cf3a, { glow: 0.5 });
+  // Ingestorte muren aan weerszijden.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 18; i++) {
+      const h = Math.max(1, Math.round(9 - i * 0.42 + Math.sin(i * 1.9) * 2.4));
+      for (let y = 0; y < h; y++) for (let z = -15; z < -12; z++) v.set(s * (12 + i), y, z, y === h - 1 && i % 3 ? 0x3f6b35 : pick(stone, r()));
+    }
+  for (const [x, z, h] of [[-19, 0, 7], [19, -3, 9], [-24, 12, 4], [23, 11, 5]] as const) {
+    v.box(x, 0, z, 3, h, 3, 0x5c557f).box(x - 1, 0, z - 1, 5, 1, 5, 0x4a4468).box(x, h, z, 3, 1, 3, 0x3f6b35);
+    v.set(x + 1, Math.floor(h / 2), z + 2, 0xb6ff2e, { glow: 1 });
+  }
+  for (const [x, z, h] of [[-25, -8, 4], [25, -9, 5], [-14, -23, 6], [15, -24, 7], [-27, 22, 3], [27, 23, 3], [0, -26, 6]] as const) tree(v, x, 0, z, pick([0x2c5a35, 0x24492f, 0x3a6b33], r()), h);
+  for (let i = 0; i < 40; i++) {
+    const a = r() * Math.PI * 2;
+    const d = 14 + r() * 14;
+    v.free([Math.cos(a) * d, -0.2, Math.sin(a) * d + 3], [0.8 + r(), 0.6 + r() * 0.6, 0.8 + r()], r() < 0.3 ? 0x5bbf3a : 0x524b74, r() < 0.12 ? { glow: 0.8 } : {});
+  }
+  // Kampvuur en een kist.
+  v.free([-11, 0, 9], [2.6, 0.5, 0.7], 0x6b4f3a).free([-11, 0.1, 9], [0.7, 0.5, 2.6], 0x5b4331).free([-11, 1.1, 9], [1.2, 1.8, 1.2], 0xff9f1c, { glow: 1, sway: 0.3 }).free([-11, 1.9, 9], [0.6, 1.4, 0.6], 0xffe27a, { glow: 1, sway: 0.4 });
+  v.free([12, 0.4, 9], [3, 1.8, 2], 0x8a5a34).free([12, 1.5, 9], [3.2, 0.7, 2.2], 0xa8703f).free([12, 1.1, 10.1], [0.6, 0.8, 0.2], 0xb6ff2e, { glow: 1 });
+  g.add(v.mesh());
+
+  // Vela: paarse mantel, punthoed en een staf.
+  const hero = new Group();
+  hero.add(
+    new Vox(0.02)
+      .free([0, 1.3, 0], [2.6, 2.6, 2], 0x4a2a9c).free([0, 0.3, 0], [3, 0.7, 2.4], 0x3a1f80).free([0, 3.3, 0], [2, 1.7, 1.8], 0xf2d3b0)
+      .free([-0.42, 3.3, 0.92], [0.34, 0.5, 0.1], 0x15172b).free([0.42, 3.3, 0.92], [0.34, 0.5, 0.1], 0x15172b)
+      .free([0, 4.3, 0], [3.8, 0.5, 3.4], 0x3a1f80).free([0, 4.65, 0], [2.5, 0.35, 2.3], 0x4fd8ff, { glow: 0.8 }).free([0, 5.4, 0], [2.1, 1.3, 1.9], 0x4a2a9c).free([0.2, 6.5, 0], [1.3, 1.1, 1.2], 0x4a2a9c).free([0.5, 7.3, 0], [0.7, 0.8, 0.7], 0x5b35b8)
+      .free([1.9, 2.4, 0.5], [0.35, 4.8, 0.35], 0x8a6a4c).free([1.9, 5, 0.5], [0.9, 0.9, 0.9], 0x4fd8ff, { glow: 1 })
+      .mesh(),
+  );
+  hero.position.set(0, -0.5, 4);
+  g.add(hero);
+  const blades = new Group();
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const m = new Vox(0).free([0, 0, 0], [0.7, 0.4, 3.2], 0xb6ff2e, { glow: 1 }).free([0, 0, 1.9], [0.4, 0.3, 0.8], 0xe9ffb8, { glow: 1 }).mesh();
+    m.position.set(Math.cos(a) * 6, 1.8, Math.sin(a) * 6);
+    m.rotation.y = -a;
+    blades.add(m);
+  }
+  blades.position.set(0, 0, 4);
+  g.add(blades);
+  g.position.set(...SPOT.gate);
+  root.add(g);
+  return { hero, blades };
+}
+
+/** De horde: mosmuis, kever, boomstronk en paddenstoel. */
+function monster(kind: number): Group {
+  const g = new Group();
+  const v = new Vox(0.03);
+  const eyes = (y: number, z: number): void => {
+    for (const x of [-0.5, 0.5]) v.free([x, y, z], [0.65, 0.75, 0.2], 0xffffff, { glow: 0.5 }).free([x + 0.08, y - 0.05, z + 0.12], [0.28, 0.4, 0.1], 0x15172b);
+  };
+  if (kind === 0) {
+    v.free([0, 1, 0], [2.2, 1.9, 2], 0x8fbf5a).free([-0.95, 2.2, 0], [0.9, 0.9, 0.6], 0xa6d36c).free([0.95, 2.2, 0], [0.9, 0.9, 0.6], 0xa6d36c).free([0, 0.7, 1.05], [0.4, 0.3, 0.2], 0xe88a8a);
+    eyes(1.25, 1.05);
+  } else if (kind === 1) {
+    v.free([0, 1, 0], [2.3, 1.7, 2.6], 0x3f7a34).free([0, 1.2, 0], [0.2, 1.6, 2.7], 0x1f3828).free([0, 0.2, 0], [2.9, 0.4, 1.8], 0x1f3828);
+    eyes(1.7, 1.35);
+  } else if (kind === 2) {
+    v.free([0, 1.7, 0], [2.5, 3.4, 2.4], 0x7d5636).free([0, 3.5, 0], [2.9, 0.5, 2.8], 0x5f9f45).free([0, 0.2, 0], [3.1, 0.5, 2.9], 0x6b4a2e);
+    eyes(2.2, 1.25);
+  } else {
+    v.free([0, 1.2, 0], [2.1, 2.1, 2], 0xa964c4).free([0, 2.4, 0], [1.5, 0.5, 1.4], 0xc387da).free([0, 0.8, 1.05], [0.6, 0.6, 0.15], 0x4a2458);
+    eyes(1.7, 1.05);
+  }
+  g.add(v.mesh());
+  return g;
+}
+
 function buildMist(root: Group): void {
   const g = new Group();
   const v = new Vox(0.02);
@@ -571,8 +671,10 @@ export async function buildWorld(breathe: () => Promise<void>): Promise<World> {
   await breathe();
   buildDike(root);
   await breathe();
+  const gate = buildGate(root);
+  await breathe();
   buildMist(root);
   const clouds = buildClouds(root);
   await breathe();
-  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower };
+  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster };
 }

@@ -36,6 +36,7 @@ const b64 = (f, type) => `data:${type};base64,${readFileSync(f).toString('base64
 const FACE = {
   rocketbike: ['bungee/files/bungee', '#FF6B2C', '#14161F', 'linear-gradient(#2E2A5C,#5B4B8A 45%,#D9849A)', '#FFF4E0'],
   'snackbar-tycoon': ['lilita-one/files/lilita-one', '#2E1C14', '#FFF3D1', '#FFC83D', '#2E1C14'],
+  breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
 };
 const browser = await chromium.launch();
@@ -52,7 +53,7 @@ for (const g of GAMES)
       p{position:absolute;left:218px;top:134px;font:600 32px/1.2 S;color:${sub}}
       .s{position:absolute;left:56px;top:212px;width:1088px;border:6px solid ${g.id === 'snackbar-tycoon' ? ink : edge};border-radius:${g.id === 'rocketbike' ? 0 : 16}px}</style>
       <img class="i" src="${b64(`${P}${g.id}-icon.png`, 'image/png')}"><h1>${g.name}</h1><p>${g.subtitle[lang]}</p>
-      <img class="s" src="${b64(`public/media/${g.id}/${g.shots[0].id}-${lang}.webp`, 'image/webp')}">`);
+      <img class="s" src="${b64(`public/media/${g.id}/${g.upright ? 'hero' : g.shots[0].id}-${lang}.webp`, 'image/webp')}">`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `/tmp/og.png` });
     await sharp('/tmp/og.png').png({ palette: true, quality: 90 }).toFile(`public/og/${g.id}-${lang}.png`);

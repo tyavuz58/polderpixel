@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
-interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; calls: number }
+interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
 const open = async (page: Page): Promise<void> => {
   await page.goto(`${SITE.base}nl/?gl=1`);
@@ -32,7 +32,7 @@ test('scrollen vliegt langs elke wereld', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'mist', 'studio'].entries()) {
+  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'mist', 'studio'].entries()) {
     await goTo(page, w);
     await expect.poll(async () => Math.abs((await state(page)).t - i - 1), { timeout: 20_000 }).toBeLessThan(0.1);
   }
@@ -61,6 +61,10 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   await expect.poll(async () => (await state(page)).towers, { timeout: 20_000 }).toBe(1);
   await page.locator('.w-polder-guard .toy').click();
   await expect.poll(async () => (await state(page)).towers).toBe(2);
+  await goTo(page, 'breaklight');
+  await expect.poll(async () => Math.abs((await state(page)).t - 4), { timeout: 20_000 }).toBeLessThan(0.1);
+  const before = (await state(page)).slain;
+  expect((await press(page, '.w-breaklight .toy')).slain).toBeGreaterThanOrEqual(before + 5);
   // Geluid staat uit tot je het aanzet.
   const sound = page.locator('.sound');
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
@@ -82,7 +86,7 @@ test('de dijk blijft staan als de molens schieten', async ({ page }) => {
 
 test('paneel en speelknop passen in beeld', async ({ page }) => {
   await open(page);
-  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard']) {
+  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight']) {
     await goTo(page, w);
     for (const s of [`.w-${w} .panel`, `.w-${w} .toy`]) {
       const b = await page.locator(s).boundingBox();
@@ -109,8 +113,8 @@ test.describe('zonder JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('alles leesbaar, met een beeld per wereld', async ({ page }) => {
     await page.goto(SITE.base);
-    await expect(page.locator('.still img')).toHaveCount(6);
-    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
+    await expect(page.locator('.still img')).toHaveCount(7);
+    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
     await expect(page.locator('.toy').first()).toBeHidden();
   });
 });

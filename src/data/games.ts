@@ -24,7 +24,7 @@ export interface Shot {
 /** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
 type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -41,6 +41,8 @@ export type Game = Store & {
   heroAlt: T;
   clips: [Clip, Clip, Clip];
   shots: Shot[];
+  /** Je speelt het rechtop: de schermfoto's zijn dan ook staand. */
+  upright?: true;
   /** De reis door het spel: steden of kaarten, in volgorde. */
   route?: { title: T; stops: TL };
   fair: { free: TL; buy: T; ads: T };
@@ -340,5 +342,125 @@ export const GAMES: Game[] = [
         },
       },
     ],
+  },
+  {
+    id: 'breaklight',
+    name: 'Breaklight',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'breaklight',
+    genre: { en: 'Horde survival', nl: 'Horde survival' },
+    schemaGenre: 'Action',
+    subtitle: { en: 'Survive the monster horde', nl: 'Overleef de monsterhorde' },
+    action: {
+      en: 'Drag with one thumb, dodge the horde and hold out for two minutes. Your weapons fire on their own.',
+      nl: 'Sleep met één duim, ontwijk de horde en houd twee minuten stand. Je wapens vuren vanzelf.',
+    },
+    description: {
+      en: 'The horde is waiting behind the gate. Pick your weapons, evolve them and bring down the boss. A run takes about two and a half minutes.',
+      nl: 'Achter de poort wacht de horde. Kies je wapens, laat ze evolueren en versla de eindbaas. Een potje duurt ongeveer twee en een halve minuut.',
+    },
+    theme: '#1A1030',
+    heroAlt: {
+      en: 'Gameplay: Vela the witch stands in a ring of glowing blades while monsters close in from all sides.',
+      nl: 'Spelbeeld: heks Vela staat in een cirkel van lichtgevende zwaarden, terwijl van alle kanten monsters komen.',
+    },
+    clips: [
+      {
+        id: 'choose',
+        title: { en: 'Three cards, one choice', nl: 'Drie kaarten, één keuze' },
+        text: {
+          en: 'Every new level deals three cards. Six weapons and ten passive powers, so no two runs are the same.',
+          nl: 'Bij elk nieuw niveau krijg je drie kaarten. Met zes wapens en tien krachten is geen potje hetzelfde.',
+        },
+      },
+      {
+        id: 'evolve',
+        title: { en: 'Make your weapons evolve', nl: 'Laat je wapens evolueren' },
+        text: {
+          en: 'Combine the right weapon with the right power and it turns into something much bigger. There are six evolutions to find.',
+          nl: 'Combineer het juiste wapen met de juiste kracht en het verandert in iets veel groters. Er zijn zes evoluties te vinden.',
+        },
+      },
+      {
+        id: 'boss',
+        title: { en: 'Then the boss shows up', nl: 'En dan komt de eindbaas' },
+        text: {
+          en: 'When the clock hits zero, a ring of stones closes around you. Two chapters, each with its own boss.',
+          nl: 'Staat de klok op nul, dan sluit een kring van stenen zich om je heen. Twee hoofdstukken, elk met een eigen eindbaas.',
+        },
+      },
+    ],
+    upright: true,
+    shots: [
+      { id: 'gate', alt: { en: 'The camp in front of the glowing gate', nl: 'Het kamp voor de gloeiende poort' } },
+      { id: 'horde', alt: { en: 'Vela in the middle of a horde of monsters', nl: 'Vela midden in een horde monsters' } },
+      { id: 'cards', alt: { en: 'Choosing one of three upgrade cards', nl: 'Kiezen uit drie kaarten met verbeteringen' } },
+      { id: 'heroes', alt: { en: 'The heroes Rook the Ironclad and Vela Stormwitch', nl: 'De helden Rook de IJzeren en Vela Stormheks' } },
+      { id: 'codex', alt: { en: 'The Codex with the weapons you have found', nl: 'De Codex met de wapens die je hebt gevonden' } },
+    ],
+    fair: {
+      free: {
+        en: ['Everything you need to win can be earned by playing', 'Works without internet', 'No ads during a run, unless you choose one', 'No surprise boxes for real money'],
+        nl: ['Alles wat je nodig hebt om te winnen, verdien je door te spelen', 'Werkt zonder internet', 'Geen reclame tijdens een run, tenzij je er zelf voor kiest', 'Geen verrassingskisten voor echt geld'],
+      },
+      buy: {
+        en: 'Breaklight is free. A run costs energy, and energy refills by itself. You can buy Soulshards and extras, but you never have to.',
+        nl: 'Breaklight is gratis. Een run kost energie, en die vult zichzelf aan. Je kunt zielscherven en extra’s kopen, maar dat hoeft niet.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between runs are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de runs.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'How do I attack?', nl: 'Hoe val ik aan?' },
+        a: {
+          en: 'You do not have to. Your weapons fire on their own; you move by dragging your thumb. The round button uses your hero’s special skill.',
+          nl: 'Dat gaat vanzelf. Je wapens vuren zelf; jij loopt door met je duim te slepen. Met de ronde knop gebruik je de speciale vaardigheid van je held.',
+        },
+      },
+      {
+        q: { en: 'How do I evolve a weapon?', nl: 'Hoe laat ik een wapen evolueren?' },
+        a: {
+          en: 'Take the weapon to level 5 and pick the power that belongs to it. The card shows which one that is. A chest then appears: pick it up.',
+          nl: 'Breng het wapen naar niveau 5 en kies de kracht die erbij hoort. Op de kaart staat welke dat is. Daarna verschijnt er een kist: raap die op.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Tap “Restore purchases”. You will find it at the bottom of the shop and in Settings. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat onderaan de winkel en in de instellingen. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
+];
+
+/** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
+export const UPCOMING: { name: string; text: T }[] = [
+  {
+    name: 'Delft Tiles',
+    text: {
+      en: 'A tile puzzle in Delft blue. With every step you fix up an old canal house.',
+      nl: 'Een tegelpuzzel in Delfts blauw. Stap voor stap knap je een oud grachtenpand op.',
+    },
+  },
+  {
+    name: 'Fathomglow',
+    text: {
+      en: 'Dive down and rescue the creatures you meet, with a new Daily Dive every day.',
+      nl: 'Duik naar beneden en red de wezens die je tegenkomt. Elke dag wacht er een nieuwe Dagduik.',
+    },
+  },
+  {
+    name: 'Tulip Tide',
+    text: {
+      en: 'A tulip game with your own fields, a tulip map and Guldens.',
+      nl: 'Een tulpenspel met je eigen velden, een bollenkaart en Guldens.',
+    },
   },
 ];

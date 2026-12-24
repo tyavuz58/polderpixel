@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const x = {
   en: {
     title: 'Press kit',
-    description: 'Logos, icons, screenshots, videos and short texts about PolderPixelStudio, Rocketbike, Snackbar Tycoon and Polder Guard.',
+    description: 'Logos, icons, screenshots, videos and short texts about PolderPixelStudio, Rocketbike, Snackbar Tycoon, Polder Guard and Breaklight.',
     h1: 'Press kit',
     lead: 'Writing about our games? Take what you need. You may use these files in articles, videos and streams about our games.',
     about: 'PolderPixelStudio is a small game studio from the Netherlands. It makes small games for iPhone and iPad.',
@@ -28,7 +28,7 @@ const x = {
   },
   nl: {
     title: 'Persmap',
-    description: 'Logo’s, iconen, schermfoto’s, video’s en korte teksten over PolderPixelStudio, Rocketbike, Snackbar Tycoon en Polder Guard.',
+    description: 'Logo’s, iconen, schermfoto’s, video’s en korte teksten over PolderPixelStudio, Rocketbike, Snackbar Tycoon, Polder Guard en Breaklight.',
     h1: 'Persmap',
     lead: 'Schrijf je over onze spellen? Pak wat je nodig hebt. Je mag deze bestanden gebruiken in artikelen, video’s en streams over onze spellen.',
     about: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. De studio maakt kleine spellen voor iPhone en iPad.',
@@ -82,10 +82,10 @@ const logos = [
             <p style="margin-top:8px;font-weight:600">{g.genre[lang]}</p>
             <p style="margin-top:8px;max-width:60ch">{g.description[lang]}</p>
           </div>
-          <div class="press-shots">
+          <div class:list={['press-shots', g.upright && 'is-upright']}>
             {g.shots.map((s, i) => (
               <a href={asset(`media/${g.id}/${s.id}-${lang}.webp`)} download aria-label={`${x.shot} ${i + 1}: ${s.alt[lang]}`}>
-                <img src={asset(`media/${g.id}/${s.id}-${lang}-640.webp`)} alt="" width="640" height="296" loading="lazy" />
+                <img src={asset(`media/${g.id}/${s.id}-${lang}-640.webp`)} alt="" width={g.upright ? 402 : 640} height={g.upright ? 804 : 296} loading="lazy" />
               </a>
             ))}
           </div>
