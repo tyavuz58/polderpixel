@@ -42,6 +42,7 @@ const LOOK: Record<string, Look> = {
   'polder-guard': { top: 0x12384a, mid: 0x8fb5ac, sun: 0x98a391, amb: 0x6e858c, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.6, fog: 0.0085, wave: 1.5 },
   breaklight: { top: 0x120a26, mid: 0x43287c, sun: 0xa79cc4, amb: 0x81789f, at: [0, -0.3, -1], disc: 0, stars: 1, glow: 1, fog: 0.0095, wave: 0.5 },
   fathomglow: { top: 0x2aa39c, mid: 0x0b4c5a, sun: 0xe6dcc0, amb: 0x86a8a8, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 1, fog: 0.0125, wave: 0.5 },
+  bellfall: { top: 0x1d5a4c, mid: 0xf2cf8e, sun: 0xffdf9e, amb: 0x9c9a84, at: [-0.34, 0.2, -1], disc: 1.1, stars: 0, glow: 0.85, fog: 0.0068, wave: 0.8 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -64,6 +65,7 @@ const SHOTS: Shot[] = [
   { world: 'polder-guard', spot: SPOT.dike, pos: [3, 17, 38], look: [0, 3.4, 0], tall: [0, 0.4], wide: [0.3, 0.08], span: 40, pol: [-7, 5, -2] },
   { world: 'breaklight', spot: SPOT.gate, pos: [-3, 17, 46], look: [0, 7.5, 0], tall: [0, 0.38], wide: [-0.34, 0], span: 44, pol: [-6.5, 0.3, 14] },
   { world: 'fathomglow', spot: SPOT.sea, pos: [4, 13, 48], look: [0, 9.5, 0], tall: [0, 0.4], wide: [0.32, 0.02], span: 46, pol: [-11, 0.4, 13] },
+  { world: 'bellfall', spot: SPOT.belfry, pos: [-5, 20, 74], look: [0, 22.5, 0], tall: [0, 0.5], wide: [-0.3, 0], span: 60, pol: [10, 0.4, 13] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -330,6 +332,34 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
       s.out = 0.8 + Math.random() * 1.6;
     }
   };
+  // Bellfall: knikkers vallen door de klokkentoren; elke klok die ze raken is een noot.
+  interface Marble { m: Mesh; x: number; y: number; vx: number; vy: number; on: boolean; age: number }
+  const TOWER = add(SPOT.belfry, [0, 0, 0]);
+  const marbles: Marble[] = Array.from({ length: 6 }, () => {
+    const m = world.marble();
+    m.visible = false;
+    scene.add(m);
+    return { m, x: 0, y: 0, vx: 0, vy: 0, on: false, age: 0 };
+  });
+  const swing = world.belfry.bells.map(() => 0);
+  const front = new Plane(new Vector3(0, 0, 1), -TOWER.z);
+  /** do, re, mi, sol, la: wat je ook raakt, het klinkt als een liedje. */
+  const SCALE = [0, 2, 4, 7, 9];
+  let dropped = 0;
+  let notes = 0;
+  let quiet = 2;
+  let aim = 0;
+  /** Laat een knikker los; `x` is waar je richt, in maten van de toren. */
+  const drop = (x: number): void => {
+    const b = marbles[dropped % marbles.length] as Marble;
+    aim = clamp(x, -7.5, 7.5);
+    Object.assign(b, { x: aim * 0.2, y: 31, vx: aim * 0.85 + (Math.random() - 0.5) * 0.6, vy: -3, on: true, age: 0 });
+    b.m.visible = true;
+    dropped++;
+    quiet = 0;
+    sound.tone(300, 180, 0.12, 0.1, 'square');
+  };
+  const nextAim = (): number => [-4.5, 3, -1.5, 6, -6.5, 1][dropped % 6] ?? 0;
   const act: Record<string, (down: boolean, e?: PointerEvent) => void> = {
     night: (down) => {
       if (down) gust = Math.min(1.4, gust + 0.75);
@@ -357,6 +387,13 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (!e) { lure(world.sub.position, 3); return; }
     ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
     lure(ray.ray.at(46, new Vector3()), 3);
+  };
+  act['bellfall'] = (down, e) => {
+    if (!down) return;
+    if (!e) { drop(nextAim()); return; }
+    ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
+    const at = ray.ray.intersectPlane(front, new Vector3());
+    drop(at ? at.x - TOWER.x : nextAim());
   };
   for (const [name, fn] of Object.entries(act)) {
     const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
@@ -465,7 +502,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     blend(U.uAmb.value, L.amb, L.amb, 0);
     U.uGlow.value = L.glow;
     // In de mist blaast de wind het zicht een stukje open.
-    const inMist = clamp(1 - Math.abs(t - 6));
+    const inMist = clamp(1 - Math.abs(t - 7));
     U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
     U.uWave.value = L.wave;
     U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
@@ -551,6 +588,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (Math.abs(t - 3) < 0.95) storm(dt);
     if (Math.abs(t - 4) < 0.95) ruin(dt * slow);
     if (Math.abs(t - 5) < 0.95) deep(dt * slow);
+    if (Math.abs(t - 6) < 0.95) chime(dt * slow);
     rain.mesh.visible = Math.abs(t - 3) < 0.8;
 
     const g = Math.abs(U.uWind.value);
@@ -734,6 +772,72 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (Math.random() < dt * 4) sparks.emit(add(SPOT.sea, [(Math.random() - 0.5) * 50, 1, (Math.random() - 0.5) * 30]), [0, 4, 0], { c: 0x9fe8dc, glow: 0.6, life: 3, s: [0.3, 0.3, 0.3] });
   };
 
+  const chime = (dt: number): void => {
+    quiet += dt;
+    // Vanzelf valt er af en toe een knikker, zodat je ziet wat er gebeurt.
+    if (quiet > 3 && !marbles.some((b) => b.on)) drop(nextAim());
+    const { bells, pegs, hopper } = world.belfry;
+    hopper.rotation.z += (-aim * 0.05 - hopper.rotation.z) * (1 - Math.exp(-dt * 6));
+    bells.forEach((b, n) => {
+      const s = (swing[n] = Math.max(0, (swing[n] ?? 0) - dt * 1.3));
+      b.g.rotation.z = Math.sin(time * 14 + n) * 0.4 * s;
+      b.g.scale.setScalar(1 + s * 0.12);
+    });
+    const steps = Math.max(1, Math.ceil(dt / 0.008));
+    const hh = dt / steps;
+    for (const b of marbles) {
+      if (!b.on) continue;
+      b.age += dt;
+      /** Stuit tegen een ronde vorm; geeft terug hoe hard de klap was. */
+      const bounce = (cx: number, cy: number, r: number): number => {
+        const dx = b.x - cx;
+        const dy = b.y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d >= r + 0.58 || d === 0) return 0;
+        const nx = dx / d;
+        const ny = dy / d;
+        b.x = cx + nx * (r + 0.58);
+        b.y = cy + ny * (r + 0.58);
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot >= 0) return 0;
+        b.vx -= 1.6 * dot * nx;
+        b.vy -= 1.6 * dot * ny;
+        // Nooit precies recht omhoog: dan blijft hij op een klok dansen.
+        b.vx += (Math.random() - 0.5) * 0.9 + Math.sign(nx || Math.random() - 0.5) * 0.5;
+        return -dot;
+      };
+      for (let s = 0; s < steps && b.on; s++) {
+        b.vy -= 36 * hh;
+        b.x += b.vx * hh;
+        b.y += b.vy * hh;
+        if (Math.abs(b.x) > 9.6) {
+          b.x = 9.6 * Math.sign(b.x);
+          b.vx *= -0.7;
+        }
+        bells.forEach((bell, n) => {
+          if (bounce(bell.x, bell.y - 0.2, 1.6) < 3) return;
+          swing[n] = 1;
+          notes++;
+          const f = 392 * Math.pow(2, ((SCALE[n % 5] ?? 0) + (n > 4 ? 12 : 0)) / 12);
+          sound.tone(f, f * 0.996, 0.9, 0.2, 'sine');
+          sound.tone(f * 2.76, f * 2.7, 0.25, 0.05, 'sine');
+          for (let c = 0; c < 5; c++) sparks.emit([TOWER.x + bell.x, bell.y, TOWER.z + 1.6], [(Math.random() - 0.5) * 7, 2 + Math.random() * 5, 1 + Math.random() * 3], { c: c % 2 ? 0xffe9a8 : 0xfbf0da, glow: 1, g: 14, life: 0.6, s: [0.38, 0.38, 0.38] });
+        });
+        for (const [px, py] of pegs) bounce(px, py, 0.62);
+        if (b.y < 3.6 || b.age > 14) {
+          b.on = false;
+          b.m.visible = false;
+          const mid = Math.abs(b.x) < 2;
+          sound.tone(mid ? 523 : 196, mid ? 1046 : 130, 0.35, 0.18);
+          for (let c = 0; c < (mid ? 16 : 7); c++) sparks.emit([TOWER.x + b.x, 3.4, TOWER.z + 1.2], [(Math.random() - 0.5) * 6, 5 + Math.random() * 7, Math.random() * 3], { c: mid ? 0xffc21a : 0x9fe8d2, glow: 1, g: 20, life: 0.8, s: [0.4, 0.4, 0.4] });
+        }
+      }
+      b.m.position.set(TOWER.x + b.x, b.y, TOWER.z + 1.1);
+      b.m.rotation.z -= b.vx * dt * 0.5;
+      if (b.on && Math.random() < dt * 22) sparks.emit(b.m.position, [0, 0, 0], { c: 0x9fe8d2, glow: 1, life: 0.3, s: [0.55, 0.55, 0.3] });
+    }
+  };
+
   // ---------------------------------------------------------------- lus
   let raf = 0;
   let prev = 0;
@@ -787,7 +891,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
           charge = day = dawnNow;
           for (let s = 0; s < secs * 30; s++) frame(1 / 30);
         },
-        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, drops: dropped, notes, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
       },
     });
   }

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
-interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; calls: number }
+interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; drops: number; notes: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
 const open = async (page: Page): Promise<void> => {
   await page.goto(`${SITE.base}nl/?gl=1`);
@@ -32,7 +32,7 @@ test('scrollen vliegt langs elke wereld', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'mist', 'studio'].entries()) {
+  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'mist', 'studio'].entries()) {
     await goTo(page, w);
     await expect.poll(async () => Math.abs((await state(page)).t - i - 1), { timeout: 20_000 }).toBeLessThan(0.1);
   }
@@ -71,6 +71,13 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   expect((await press(page, '.w-fathomglow .toy')).chain).toBeGreaterThanOrEqual(8);
   for (let i = 0; i < 4 && !(await state(page)).rescued; i++) await press(page, '.w-fathomglow .toy');
   expect((await state(page)).rescued).toBeGreaterThan(0);
+  await goTo(page, 'bellfall');
+  await expect.poll(async () => Math.abs((await state(page)).t - 6), { timeout: 20_000 }).toBeLessThan(0.1);
+  // Elke tik laat een knikker vallen; onderweg slaat hij klokken aan.
+  const drops = (await state(page)).drops;
+  expect((await press(page, '.w-bellfall .toy')).drops).toBe(drops + 1);
+  const notes = (await state(page)).notes;
+  await expect.poll(async () => (await state(page)).notes, { timeout: 20_000 }).toBeGreaterThan(notes);
   // Geluid staat uit tot je het aanzet.
   const sound = page.locator('.sound');
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
@@ -92,7 +99,7 @@ test('de dijk blijft staan als de molens schieten', async ({ page }) => {
 
 test('paneel en speelknop passen in beeld', async ({ page }) => {
   await open(page);
-  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow']) {
+  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall']) {
     await goTo(page, w);
     for (const s of [`.w-${w} .panel`, `.w-${w} .toy`]) {
       const b = await page.locator(s).boundingBox();
@@ -119,8 +126,8 @@ test.describe('zonder JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('alles leesbaar, met een beeld per wereld', async ({ page }) => {
     await page.goto(SITE.base);
-    await expect(page.locator('.still img')).toHaveCount(8);
-    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
+    await expect(page.locator('.still img')).toHaveCount(9);
+    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
     await expect(page.locator('.toy').first()).toBeHidden();
   });
 });

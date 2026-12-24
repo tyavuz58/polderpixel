@@ -20,6 +20,7 @@
     "@fontsource/bree-serif": "^5.3.1",
     "@fontsource/bungee": "^5.3.1",
     "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/rammetto-one": "^5.3.1",
     "@fontsource/titan-one": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",
     "astro": "^7.5.3",

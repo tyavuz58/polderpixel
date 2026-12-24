@@ -24,7 +24,7 @@ export interface Shot {
 /** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
 type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -533,6 +533,101 @@ export const GAMES: Game[] = [
       },
     ],
   },
+  {
+    id: 'bellfall',
+    name: 'Bellfall',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'bellfall',
+    genre: { en: 'Roguelite puzzle', nl: 'Roguelite-puzzel' },
+    schemaGenre: 'Puzzle',
+    subtitle: { en: 'Build a tower that sings', nl: 'Bouw een toren die zingt' },
+    action: {
+      en: 'Swipe to aim, let go and listen. Marbles fall through a bell tower, and every hit is a note.',
+      nl: 'Veeg om te richten, laat los en luister. Knikkers vallen door een klokkentoren, en elke treffer is een noot.',
+    },
+    description: {
+      en: 'A bell tower, five marbles and a target score. After every floor you add one part, so each run your tower becomes a different machine, with a different tune.',
+      nl: 'Een klokkentoren, vijf knikkers en een streefscore. Na elke verdieping kies je een onderdeel erbij. Zo wordt je toren elke keer een andere machine, met een ander liedje.',
+    },
+    theme: '#12352e',
+    heroAlt: {
+      en: 'Gameplay: a marble drops from a brass funnel and bounces down the tower past bells and other parts, scoring with every hit.',
+      nl: 'Spelbeeld: een knikker valt uit een koperen trechter en stuitert door de toren langs klokken en andere onderdelen, met punten bij elke treffer.',
+    },
+    clips: [
+      {
+        id: 'aim',
+        title: { en: 'Aim, let go, listen', nl: 'Richt, laat los en luister' },
+        text: {
+          en: 'Swipe to aim; a dotted line shows the first bounces. Reach the floor’s target score with five marbles.',
+          nl: 'Veeg om te richten; een stippellijn laat de eerste stuiters zien. Haal met vijf knikkers de streefscore van de verdieping.',
+        },
+      },
+      {
+        id: 'choose',
+        title: { en: 'One new part every floor', nl: 'Elke verdieping een onderdeel erbij' },
+        text: {
+          en: 'Pick 1 of 3 parts and place it yourself. There are 60 of them, each with one short rule, its own shape and its own sound.',
+          nl: 'Kies 1 van 3 onderdelen en zet het zelf op een plek. Er zijn er 60, elk met één korte regel, een eigen vorm en een eigen geluid.',
+        },
+      },
+      {
+        id: 'ringers',
+        title: { en: 'Six bell ringers', nl: 'Zes klokkenluiders' },
+        text: {
+          en: 'Each has their own tower and their own rule. You can unlock every one of them by playing.',
+          nl: 'Elk met een eigen toren en een eigen regel. Je kunt ze allemaal vrijspelen door te spelen.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'funnel', alt: { en: 'Aiming on floor 5: the dotted line shows the first bounce', nl: 'Richten op verdieping 5: de stippellijn laat de eerste stuit zien' } },
+      { id: 'falling', alt: { en: 'A marble falls through the tower and scores with every hit', nl: 'Een knikker valt door de toren en scoort bij elke treffer' } },
+      { id: 'pick', alt: { en: 'Choosing one of three parts after a floor', nl: 'Na een verdieping kiezen uit drie onderdelen' } },
+      { id: 'book', alt: { en: 'The Book of parts, with 48 of 60 discovered', nl: 'Het Boek van onderdelen, met 48 van 60 ontdekt' } },
+      { id: 'six', alt: { en: 'The six bell ringers', nl: 'De zes klokkenluiders' } },
+    ],
+    fair: {
+      free: {
+        en: ['Works without internet and without an account', 'No ads during a run, unless you choose one', 'You can never pay to get further or stronger', 'No surprise boxes for real money'],
+        nl: ['Werkt zonder internet en zonder account', 'Geen reclame tijdens een potje, tenzij je er zelf voor kiest', 'Je kunt nooit betalen om verder te komen of sterker te worden', 'Geen kisten met een verrassing voor echt geld'],
+      },
+      buy: {
+        en: 'Bellfall is free. Only looks (marbles, the golden tower) and bell ringers are for sale, and every bell ringer can also be unlocked by playing.',
+        nl: 'Bellfall is gratis. Te koop zijn alleen uiterlijk (knikkers, de gouden toren) en klokkenluiders, en alle klokkenluiders kun je ook vrijspelen door te spelen.',
+      },
+      ads: {
+        en: 'An ad between runs only comes after a tower you won, and never in your first three runs. Buy anything and those ads are gone.',
+        nl: 'Een advertentie tussen potjes komt alleen na een gewonnen toren, en nooit in je eerste drie potjes. Wie iets koopt, ziet ze niet meer.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'How do I aim?', nl: 'Hoe richt ik?' },
+        a: {
+          en: 'Swipe across the tower; a dotted line shows the first bounces. Let go to drop the marble.',
+          nl: 'Veeg over de toren; een stippellijn laat de eerste stuiters zien. Laat los om de knikker te laten vallen.',
+        },
+      },
+      {
+        q: { en: 'What is a Broken Bell?', nl: 'Wat is een Kapotte Klok?' },
+        a: {
+          en: 'On floors 3, 6 and 8 a Broken Bell flips one rule. You see the rule before you get there.',
+          nl: 'Op verdieping 3, 6 en 8 draait een Kapotte Klok één regel om. Je ziet vooraf welke regel het wordt.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Tap “Restore purchases”. You will find it at the bottom of the shop and under Settings in the menu. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat onderaan de winkel en in het menu bij Instellingen. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
 ];
 
 /** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
@@ -542,13 +637,6 @@ export const UPCOMING: { name: string; text: T }[] = [
     text: {
       en: 'A sliding puzzle. Slide every tile across the wooden floor and out through the door in its own colour.',
       nl: 'Een schuifpuzzel. Schuif elke tegel over de houten vloer, door de deur in zijn eigen kleur.',
-    },
-  },
-  {
-    name: 'Bellfall',
-    text: {
-      en: 'Drop marbles through a bell tower. Every hit is a note, so the tower you build plays its own tune.',
-      nl: 'Laat knikkers door een klokkentoren vallen. Elke treffer is een noot, dus je toren speelt zijn eigen liedje.',
     },
   },
   {

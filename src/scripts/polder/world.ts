@@ -1,4 +1,4 @@
-/** Het landschap: één polder met zeven plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
+/** Het landschap: één polder met acht plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
 import { Group, type Mesh } from 'three';
 import { pixelWord } from '../../lib/pixels';
 import { Vox } from './voxels';
@@ -10,6 +10,7 @@ export const SPOT = {
   dike: [110, 0, -150],
   gate: [22, 0, -95],
   sea: [-178, 0, -170],
+  belfry: [-122, 0, -40],
   mist: [-50, 0, -105],
 } as const;
 /** Grond die een plek zelf legt: x van, x tot, z van, z tot. */
@@ -20,6 +21,7 @@ const LAND: Record<keyof typeof SPOT, [number, number, number, number]> = {
   dike: [-44, 44, -10, 34],
   gate: [-30, 30, -30, 48],
   sea: [-46, 46, -40, 62],
+  belfry: [-30, 30, -26, 40],
   mist: [-34, 34, -30, 46],
 };
 
@@ -148,6 +150,15 @@ export interface World {
   sub: Group;
   bell: Group;
   swimmer: (kind: number) => Group;
+  /** De klokkentoren van Bellfall en zijn knikkers. */
+  belfry: Belfry;
+  marble: () => Mesh;
+}
+export interface Belfry {
+  /** Klokken en pinnen in het vlak van de toren: x en y in maten van de plek zelf. */
+  bells: { g: Group; x: number; y: number }[];
+  pegs: readonly (readonly [number, number])[];
+  hopper: Group;
 }
 
 function buildMill(root: Group): MillHead {
@@ -666,6 +677,95 @@ function swimmer(kind: number): Group {
   return g;
 }
 
+/** Bellfall: een opengewerkte klokkentoren. Knikkers vallen van de trechter langs de klokken naar de bakjes. */
+function buildBelfry(root: Group): Belfry {
+  const g = new Group();
+  const v = new Vox();
+  const r = rnd(83);
+  // Gras, met een rond pleintje van klinkers voor de toren.
+  for (let x = -30; x < 30; x++)
+    for (let z = -26; z < 40; z++) {
+      const paved = Math.hypot(x, (z - 9) * 0.85) < 15 && (x * 3 + z * 5) % 7 !== 0;
+      v.set(x, -1, z, paved ? pick([0x8f755f, 0x806753, 0x9c8169], r()) : pick(GRASS, r()));
+    }
+  const wood = [0x4e2a1e, 0x5a3324, 0x45241a];
+  const wall = [0x12352e, 0x16403a, 0x0f2c26];
+  const brass = 0xd9a441;
+  v.box(-15, 0, -5, 31, 1, 11, 0x6e6257).box(-14, 1, -5, 29, 1, 9, 0x7a6d60);
+  // Achterwand en lijst: de vorm uit het spel, met schuine schouders bovenin.
+  for (let y = 2; y < 38; y++) {
+    const half = y < 29 ? 11 : Math.round(11 - (y - 29) * 0.85);
+    for (let x = -half - 2; x <= half + 2; x++) {
+      if (Math.abs(x) > half) {
+        for (let z = -4; z < 2; z++) v.set(x, y, z, pick(wood, r()));
+        if (Math.abs(x) === half + 1) v.set(x, y, 2, brass, { glow: 0.3 });
+      } else {
+        v.set(x, y, -3, (x + 44) % 6 === 0 ? 0x0c2520 : pick(wall, r()));
+        v.set(x, y, -4, pick(wood, r()));
+      }
+    }
+  }
+  // Het dak, met een haan als windwijzer.
+  for (let i = 0; i < 6; i++) v.box(-6 + i, 38 + i, -4 + Math.min(i, 2), 13 - i * 2, 1, 6 - Math.min(i, 2), i % 2 ? 0x8e2f24 : 0xa33a2b);
+  v.free([0, 46, -2], [0.5, 5, 0.5], brass, { glow: 0.4 }).free([0.3, 48.8, -2], [2.6, 1.6, 0.5], brass, { glow: 0.6 }).free([1.5, 49.9, -2], [0.9, 1.1, 0.5], 0xd9432f, { glow: 0.6 }).free([-1.3, 49.6, -2], [0.8, 1.6, 0.5], brass, { glow: 0.6 });
+  // Richels aan de wanden en de bakjes onderin; het middelste telt het zwaarst.
+  for (const y of [9.5, 16.5, 23.5]) for (const s of [-1, 1]) v.free([s * 9.9, y, 0], [2.2, 0.4, 1.6], brass, { glow: 0.3 }).free([s * 10.6, y + 0.4, 0], [0.9, 0.4, 1.6], brass, { glow: 0.3 });
+  v.free([0, 2.2, -0.4], [22, 0.5, 4], 0x0b1f1b).free([0, 2.5, -0.4], [3.7, 0.3, 4], 0xc8402e, { glow: 0.9 });
+  for (const x of [-6, -2, 2, 6]) v.free([x, 3.6, 0], [0.45, 2.6, 2], brass, { glow: 0.35 });
+  // Tandwielen op de achterwand, net als in het spel.
+  for (const [cx, cy, rad] of [[-5, 13, 5], [6, 21, 4]] as const)
+    for (let a = 0; a < 20; a++) {
+      const t = (a / 20) * Math.PI * 2;
+      v.free([cx + Math.cos(t) * rad, cy + Math.sin(t) * rad, -2.4], [a % 2 ? 1.5 : 1, a % 2 ? 1.5 : 1, 0.3], 0x1d4f44);
+    }
+  // Buiten: bomen, tulpen, een hek en de koe uit het spel.
+  for (const [x, z, h] of [[-24, -6, 5], [24, -8, 6], [-19, -19, 6], [20, -20, 5], [-27, 16, 3], [27, 18, 4], [0, -22, 7]] as const) tree(v, x, 0, z, pick([0x2f6b3c, 0x3a7a40, 0x28603a], r()), h);
+  for (const [x, z, c] of [[-17, 14, 0xff5d73], [-13, 20, 0xffc21a], [16, 15, 0xfbf0da], [20, 21, 0xff8a3d]] as const) tulips(v, x, -0.5, z, c);
+  fence(v, -27, -0.5, 26, 5);
+  fence(v, 13, -0.5, 26, 5);
+  cow(v, 18, -0.5, 6, -1);
+  lamp(v, -16, -0.5, 4, 7);
+  lamp(v, 16, -0.5, 1, 7);
+  g.add(v.mesh());
+
+  // Pinnen: vast, van donker hout met een koperen kop.
+  const pegs = [[0, 26], [-7.5, 21.5], [7.5, 21.5], [0, 17], [-2.5, 12.5], [7.5, 12.5], [5, 8]] as const;
+  const pv = new Vox(0.02);
+  for (const [x, y] of pegs) pv.free([x, y, -0.6], [1.2, 1.2, 3], 0x6b3f2a).free([x, y, 1], [0.8, 0.8, 0.3], 0xb9772a, { glow: 0.3 });
+  g.add(pv.mesh());
+  // Klokken hangen elk aan hun eigen kroon, zodat ze kunnen zwaaien.
+  const bells = ([[-5, 26], [5, 26], [-2.5, 21.5], [2.5, 21.5], [-5, 17], [5, 17], [-7.5, 12.5], [2.5, 12.5], [-5, 8]] as const).map(([x, y]) => {
+    const b = new Group();
+    b.add(
+      new Vox(0.02)
+        .free([0, 0, 0], [1, 0.7, 1], 0xb9772a, { glow: 0.3 }).free([0, -0.75, 0], [1.7, 0.9, 1.5], brass, { glow: 0.35 }).free([0, -1.55, 0], [2.3, 0.8, 1.8], 0xe2b04e, { glow: 0.35 })
+        .free([0, -2.25, 0], [2.9, 0.6, 2.1], 0xf0c35e, { glow: 0.45 }).free([-0.5, -1.2, 0.95], [0.35, 1, 0.1], 0xfff0c0, { glow: 0.8 }).free([0, -2.8, 0], [0.6, 0.6, 0.6], 0x5a3324)
+        .mesh(),
+    );
+    b.position.set(x, y + 1.4, 0.2);
+    g.add(b);
+    return { g: b, x, y };
+  });
+  // De koperen trechter bovenin, met het rode oog.
+  const hopper = new Group();
+  hopper.add(
+    new Vox(0.02)
+      .free([0, 0.6, 0], [3.4, 1.8, 2.6], brass, { glow: 0.4 }).free([0, 1.7, 0], [4, 0.5, 3], 0xf0c35e, { glow: 0.45 }).free([0, -0.8, 0], [1.9, 1.2, 1.9], 0xb9772a, { glow: 0.3 })
+      .free([0, 0.6, 1.35], [1.5, 1.5, 0.2], 0xfbf0da, { glow: 0.6 }).free([0, 0.6, 1.5], [0.8, 0.8, 0.15], 0xd9432f, { glow: 1 })
+      .mesh(),
+  );
+  hopper.position.set(0, 32.2, 0.2);
+  g.add(hopper);
+  g.position.set(...SPOT.belfry);
+  root.add(g);
+  return { bells, pegs, hopper };
+}
+
+/** Een glazen knikker: mintgroen met een lichtje. */
+function marble(): Mesh {
+  return new Vox(0).free([0, 0, 0], [1.15, 1.15, 1.15], 0x9fe8d2, { glow: 1 }).free([0.22, 0.26, 0.55], [0.36, 0.36, 0.12], 0xffffff, { glow: 1 }).free([-0.1, -0.2, 0.56], [0.5, 0.18, 0.1], 0xd9432f, { glow: 0.8 }).mesh();
+}
+
 function buildMist(root: Group): void {
   const g = new Group();
   const v = new Vox(0.02);
@@ -777,8 +877,10 @@ export async function buildWorld(breathe: () => Promise<void>): Promise<World> {
   await breathe();
   const sea = buildSea(root);
   await breathe();
+  const belfry = buildBelfry(root);
+  await breathe();
   buildMist(root);
   const clouds = buildClouds(root);
   await breathe();
-  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster, ...sea, swimmer };
+  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster, ...sea, swimmer, belfry, marble };
 }

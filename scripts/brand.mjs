@@ -37,6 +37,7 @@ const FACE = {
   rocketbike: ['bungee/files/bungee', '#FF6B2C', '#14161F', 'linear-gradient(#2E2A5C,#5B4B8A 45%,#D9849A)', '#FFF4E0'],
   'snackbar-tycoon': ['lilita-one/files/lilita-one', '#2E1C14', '#FFF3D1', '#FFC83D', '#2E1C14'],
   fathomglow: ['unbounded/files/unbounded', '#3DFFC5', '#03121C', 'radial-gradient(circle at 80% 0%,#1C8A88,#07323A 50%,#03121C)', '#E8FFF8'],
+  bellfall: ['rammetto-one/files/rammetto-one', '#FBF0DA', '#D9A441', 'radial-gradient(circle at 80% 0%,#2F6B5C,#12352E 55%,#0C2420)', '#F3D9A0'],
   breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
 };
