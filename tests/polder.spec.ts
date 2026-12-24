@@ -14,10 +14,16 @@ const goTo = (page: Page, world: string): Promise<void> =>
     if (s) scrollTo(0, s.offsetTop + s.offsetHeight - innerHeight);
   }, world);
 
+/** Klikt en leest meteen de stand: wind en friet zijn binnen een seconde uitgewerkt, later kijken is dus te laat. */
+const press = (page: Page, toy: string): Promise<State> =>
+  page.evaluate((q) => {
+    document.querySelector<HTMLButtonElement>(q)?.click();
+    return (window as unknown as { __polder: { state(): State } }).__polder.state();
+  }, toy);
+
 test('wind laat de zon opkomen', async ({ page }) => {
   await open(page);
-  await page.locator('.w-night .toy').click();
-  await expect.poll(async () => (await state(page)).gust).toBeGreaterThan(0.2);
+  expect((await press(page, '.w-night .toy')).gust).toBeGreaterThan(0.2);
   for (let i = 0; i < 4; i++) await page.locator('.w-night .toy').click();
   await expect.poll(async () => (await state(page)).day, { timeout: 20_000 }).toBeGreaterThan(0.1);
 });
@@ -44,8 +50,13 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   await expect.poll(async () => (await state(page)).held).toBe(false);
   await goTo(page, 'snackbar-tycoon');
   await page.waitForTimeout(400);
+  // Onthoud de stand op het moment van de klik zelf: het schudden duurt maar een halve seconde.
+  await page.evaluate(() => {
+    const w = window as unknown as { __polder: { state(): State }; __hop: number };
+    document.querySelector('.w-snackbar-tycoon .toy')?.addEventListener('click', () => { w.__hop = w.__polder.state().hop; });
+  });
   await page.locator('.w-snackbar-tycoon .toy').press('Enter');
-  await expect.poll(async () => (await state(page)).hop).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { __hop: number }).__hop)).toBeGreaterThan(0);
   await goTo(page, 'polder-guard');
   await expect.poll(async () => (await state(page)).towers, { timeout: 20_000 }).toBe(1);
   await page.locator('.w-polder-guard .toy').click();
