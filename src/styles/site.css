@@ -270,11 +270,11 @@ main:focus { outline: none; }
 .w-studio { align-items: flex-start; color: var(--ink); }
 .w-studio .text { max-width: 620px; margin-top: 4svh; }
 .w-studio p { max-width: 42ch; margin-top: 18px; font-size: 18px; }
-.w-mist .bench { display: grid; gap: 12px; margin-top: 22px; max-width: 940px; }
+.w-mist .bench { display: grid; gap: 12px; margin-top: 22px; max-width: 760px; }
 .w-mist .bench li { padding: 14px 18px 16px; background: var(--ink); color: var(--paper); border-left: 8px solid var(--yellow); }
 .w-mist .bench h3 { font-size: 20px; line-height: 1.2; }
 .w-mist .bench p { margin-top: 4px; font-size: 16px; line-height: 1.4; }
-@media (min-width: 700px) { .w-mist .bench { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 700px) { .w-mist .bench { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .w-mist .pixel, .w-studio .pixel { --u: min(9px, 1.5svh); } }
 
 /* ---------- spelpagina ---------- */

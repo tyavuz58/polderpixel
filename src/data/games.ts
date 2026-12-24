@@ -443,24 +443,31 @@ export const GAMES: Game[] = [
 /** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
 export const UPCOMING: { name: string; text: T }[] = [
   {
-    name: 'Delft Tiles',
+    name: 'Delft Slide',
     text: {
       en: 'A sliding puzzle. Slide every tile across the wooden floor and out through the door in its own colour.',
       nl: 'Een schuifpuzzel. Schuif elke tegel over de houten vloer, door de deur in zijn eigen kleur.',
     },
   },
   {
-    name: 'Fathomglow',
+    name: 'Bellfall',
     text: {
-      en: 'Dive down and rescue the creatures you meet, with a new Daily Dive every day.',
-      nl: 'Duik naar beneden en red de wezens die je tegenkomt. Elke dag wacht er een nieuwe Dagduik.',
+      en: 'Drop marbles through a bell tower. Every hit is a note, so the tower you build plays its own tune.',
+      nl: 'Laat knikkers door een klokkentoren vallen. Elke treffer is een noot, dus je toren speelt zijn eigen liedje.',
     },
   },
   {
     name: 'Tulip Tide',
     text: {
-      en: 'A tulip game with your own fields, a tulip map and Guldens.',
-      nl: 'Een tulpenspel met je eigen velden, een bollenkaart en Guldens.',
+      en: 'Send boats full of bulbs around the field and open a sluice at the right moment. Then the field bursts into bloom.',
+      nl: 'Stuur bootjes vol bollen rond het veld en zet op het juiste moment een sluis open. Dan komt het veld in bloei.',
+    },
+  },
+  {
+    name: 'Fathomglow',
+    text: {
+      en: 'Dive with a string of light. Charm glowing creatures into swimming along and bring them all home safely.',
+      nl: 'Duik met een slinger van licht. Verleid lichtgevende wezens om mee te zwemmen en breng ze veilig thuis.',
     },
   },
 ];
