@@ -109,14 +109,15 @@ test('de geluidsknop is bovenaan te tikken en echt te horen', async ({ page }) =
   await page.evaluate(() => scrollTo(0, 0));
   // Een echte tik: die mislukt als er iets over de knop ligt.
   await page.locator('.sound').click();
-  // Een tiende van het maximum is goed te horen; alleen wind was eerder 0,005.
+  // De wind blijft rond 0,08 en was eerder 0,005, niet te horen. De twee tonen zijn te kort voor een trage computer, dus daar meten we niet op.
   const peak = (): Promise<number> => page.evaluate(() => {
     const a = (window as unknown as { __ear: AnalyserNode }).__ear;
     const d = new Float32Array(a.fftSize);
     a.getFloatTimeDomainData(d);
     return d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
   });
-  await expect.poll(peak, { ...SLOW, intervals: [100] }).toBeGreaterThan(0.1);
+  await page.waitForTimeout(2500);
+  await expect.poll(peak, { ...SLOW, intervals: [100] }).toBeGreaterThan(0.04);
 });
 
 test('bootjes varen en het veld bloeit', async ({ page }) => {
