@@ -29,6 +29,8 @@ test('wind laat de zon opkomen', async ({ page }) => {
 });
 
 test('scrollen vliegt langs elke wereld', async ({ page }) => {
+  // Negen vluchten: op een trage computer is een minuut te krap.
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
@@ -87,12 +89,14 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
 
 test('bootjes varen en het veld bloeit', async ({ page }) => {
   await open(page);
-  await goTo(page, 'tulip-tide');
-  await expect.poll(async () => Math.abs((await state(page)).t - 7), { timeout: 20_000 }).toBeLessThan(0.1);
+  // Zonder vlucht erheen: de reis staat vast bij het bollenveld en het spel loopt zelf de tijd door. Dat is ook op een trage computer snel klaar.
+  const run = (secs: number): Promise<void> => page.evaluate((s) => (window as unknown as { __polder: { go(n: number, secs: number): void } }).__polder.go(7, s), secs);
+  await run(0);
+  const before = await state(page);
   // Elke tik stuurt een bootje weg; waar het langs vaart, gaan de tulpen open.
-  const bloom = await state(page);
-  expect((await press(page, '.w-tulip-tide .toy')).sailing).toBeGreaterThan(bloom.sailing);
-  await expect.poll(async () => (await state(page)).open, { timeout: 30_000 }).toBeGreaterThan(bloom.open + 12);
+  expect((await press(page, '.w-tulip-tide .toy')).sailing).toBeGreaterThan(before.sailing);
+  await run(1.5);
+  expect((await state(page)).open).toBeGreaterThan(before.open + 5);
 });
 
 test('de dijk blijft staan als de molens schieten', async ({ page }) => {

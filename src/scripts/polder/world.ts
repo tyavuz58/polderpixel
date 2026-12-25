@@ -777,10 +777,11 @@ function buildBulbs(root: Group): Pick<World, 'boat' | 'balloon'> {
   const half = (FIELD.n * FIELD.pitch) / 2;
   const out = FIELD.ring + (FIELD.ring - half);
   // Lichtgroen gras in schuine banen, net als de achtergrond van het spel.
-  for (let x = -40; x < 40; x++)
-    for (let z = -34; z < 46; z++) {
-      if (Math.max(Math.abs(x), Math.abs(z - FIELD.z)) <= out) continue;
-      v.set(x, -1, z, ((x + z + 80) >> 3) % 2 ? 0x8fd06a : 0x9dd877);
+  // Tegels van 2 × 2: een kwart van de blokjes, en je ziet het verschil niet.
+  for (let x = -39; x < 40; x += 2)
+    for (let z = -33; z < 46; z += 2) {
+      if (Math.max(Math.abs(x), Math.abs(z - FIELD.z)) < out) continue;
+      v.free([x, -1, z], [2, 1, 2], ((x + z + 80) >> 3) % 2 ? 0x8fd06a : 0x9dd877);
     }
   v.free([0, -1, FIELD.z], [half * 2 + 0.6, 1, half * 2 + 0.6], 0x2f7d3a);
   for (let i = 0; i < FIELD.n; i++)

@@ -67,7 +67,7 @@ const SHOTS: Shot[] = [
   { world: 'breaklight', spot: SPOT.gate, pos: [-3, 17, 46], look: [0, 7.5, 0], tall: [0, 0.38], wide: [-0.34, 0], span: 44, pol: [-6.5, 0.3, 14] },
   { world: 'fathomglow', spot: SPOT.sea, pos: [4, 13, 48], look: [0, 9.5, 0], tall: [0, 0.4], wide: [0.32, 0.02], span: 46, pol: [-11, 0.4, 13] },
   { world: 'bellfall', spot: SPOT.belfry, pos: [-5, 20, 74], look: [0, 22.5, 0], tall: [0, 0.5], wide: [-0.3, 0], span: 60, pol: [10, 0.4, 13] },
-  { world: 'tulip-tide', spot: SPOT.bulbs, pos: [4, 33, 62], look: [0, 0, 9], tall: [0, 0.6], wide: [0.37, -0.08], span: 50, pol: [12, 0.6, 31] },
+  { world: 'tulip-tide', spot: SPOT.bulbs, pos: [3, 47, 52], look: [0, 0, 7], tall: [0, 0.62], wide: [0.37, 0.06], span: 56, pol: [12, 0.6, 31] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
