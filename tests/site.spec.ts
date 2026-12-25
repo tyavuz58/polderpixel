@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
 const base = SITE.base;
-const GAMES = ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall'];
+const GAMES = ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide'];
 const PAGES = ['', 'support/', 'press/', ...GAMES.map((g) => `games/${g}/`)];
 const ALL = [...PAGES, ...PAGES.map((p) => `nl/${p}`)];
 

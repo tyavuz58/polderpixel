@@ -31,6 +31,12 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'Baloo 2';
+  src: url('@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Titan One';
   src: url('@fontsource/titan-one/files/titan-one-latin-400-normal.woff2') format('woff2');
   font-display: swap;
@@ -239,6 +245,15 @@ main:focus { outline: none; }
   --lift: #9fe8d2;
   --tower: polygon(26px 0, calc(100% - 26px) 0, 100% 22px, 100% 100%, 0 100%, 0 22px);
 }
+.g-tulip-tide {
+  --face: 'Baloo 2', var(--sans);
+  --btn-w: 800;
+  --btn: #0f6b5c;
+  --btn-ink: #fff8ea;
+  --panel: #fff8ea;
+  --panel-ink: #1f3a3a;
+  --lift: #0f6b5c;
+}
 .panel { background: var(--panel); color: var(--panel-ink); }
 .g-rocketbike .panel, .panel.g-rocketbike {
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
@@ -274,6 +289,12 @@ main:focus { outline: none; }
 .g-bellfall .panel, .panel.g-bellfall { clip-path: var(--tower); background: linear-gradient(#d9a441, #d9a441) 0 0 / 100% 5px no-repeat, repeating-linear-gradient(90deg, #4e2a1e 0 46px, #47261b 46px 48px); }
 .g-bellfall .btn { border-radius: 99px; box-shadow: inset 0 -4px 0 #a9772a; font-size: 17px; }
 .g-bellfall .btn:active { box-shadow: inset 0 -1px 0 #a9772a; }
+/* Een bordje op de steiger: crème, met een rand van hout. */
+.g-tulip-tide .panel, .panel.g-tulip-tide { border: 5px solid #7a4b32; border-radius: 24px; box-shadow: 0 6px 0 #5a3524; }
+.panel.g-tulip-tide { overflow: hidden; }
+.g-tulip-tide .btn { border-radius: 16px; box-shadow: 0 4px 0 #0a4a40; font-size: 19px; line-height: 1; padding-top: 12px; }
+.g-tulip-tide .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a4a40; }
+.w-game .g-tulip-tide h2 { font-weight: 800; font-size: clamp(32px, 9vw, 42px); color: #0f6b5c; }
 
 /* ---------- home: de polder ---------- */
 .home { background: var(--night); }
@@ -513,6 +534,26 @@ main:focus { outline: none; }
 .g-bellfall .feat h2 { color: #f0c35e; }
 .g-bellfall .strip.is-upright img { border-color: #4e2a1e; border-radius: 24px; outline-color: #d9a441; }
 .g-bellfall .faq details { border-color: #d9a441; }
+
+/* Tulip Tide: het lichte gras uit het spel. Elk filmpje is een veld: water eromheen, hout daar weer omheen, en een bordje erboven. */
+.game.g-tulip-tide { --sky: repeating-linear-gradient(105deg, #c5e6a6 0 130px, #badf9a 130px 260px); --sky-ink: #1f3a3a; }
+.g-tulip-tide { --pol: #1f3a3a; --eyes: #fff8ea; --word-b: #0f6b5c; }
+.g-tulip-tide .foot { --pol: var(--paper); --eyes: var(--ink); --word-b: var(--yellow); }
+.g-tulip-tide .g-head h1 { font-weight: 800; font-size: clamp(46px, 13vw, 112px); color: #0f6b5c; }
+.game.g-tulip-tide .clip { margin: 14px; border-radius: 12px; box-shadow: 0 0 0 8px #3aa0c8, 0 0 0 14px #7a4b32; }
+.game.g-tulip-tide .g-hero .clip { margin-top: 42px; }
+.g-tulip-tide .feats { counter-reset: boat; max-width: 1060px; }
+.game.g-tulip-tide .feat, .game.g-tulip-tide .feat:nth-child(even) { counter-increment: boat; grid-template-columns: 1fr; gap: 0; }
+.g-tulip-tide .feat:nth-child(even) .clip { order: 0; }
+.g-tulip-tide .feat > div:last-child { order: -1; justify-self: start; max-width: calc(100% - 56px); margin: 0 28px; padding: 16px 22px 14px; background: #fff8ea; border: 5px solid #7a4b32; border-bottom: 0; border-radius: 22px 22px 0 0; }
+.g-tulip-tide .feat:nth-child(even) > div:last-child { justify-self: end; }
+.g-tulip-tide .feat h2 { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: clamp(26px, 3vw, 38px); line-height: 1.05; color: #0f6b5c; }
+.g-tulip-tide .feat h2::before { content: counter(boat); flex: none; min-width: 2.1em; padding: 0.22em 0.5em 0.1em; background: var(--bulb, #d62839); color: var(--bulb-ink, #fff); border: 4px solid #7a4b32; border-radius: 99px; font-size: 0.72em; text-align: center; }
+.g-tulip-tide .feat:nth-child(2) { --bulb: #f5822a; --bulb-ink: #3d1a00; }
+.g-tulip-tide .feat:nth-child(3) { --bulb: #7b4bb3; }
+.g-tulip-tide .feat p { margin-top: 6px; max-width: 58ch; }
+.g-tulip-tide .strip.is-upright img { border-color: #7a4b32; border-radius: 26px; outline-color: #fff8ea; }
+.g-tulip-tide :is(.sec, .fair) h2 { font-weight: 800; font-size: clamp(30px, 4.4vw, 50px); color: #0f6b5c; }
 /* Schermfoto's van een telefoon rechtop, om en om iets lager. */
 .strip.is-upright li { width: min(62vw, 290px); }
 .strip.is-upright img { border: 4px solid #0d0717; border-radius: 22px; outline: 3px solid #5b2bd6; }
@@ -614,6 +655,8 @@ main:focus { outline: none; }
   .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall) .dock { margin-right: 28px; }
   .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall) .dock .toy { left: auto; right: calc(100% + 14px); }
+  .w-game .g-tulip-tide h2 { font-size: 30px; }
+  .w-tulip-tide .clip { height: 20svh; }
   .w-night .lead { margin-top: 12px; font-size: 17px; }
   .gl .w-night .toy { margin-top: 12px; }
 }

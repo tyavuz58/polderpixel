@@ -24,7 +24,7 @@ export interface Shot {
 /** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
 type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -628,6 +628,101 @@ export const GAMES: Game[] = [
       },
     ],
   },
+  {
+    id: 'tulip-tide',
+    name: 'Tulip Tide',
+    status: 'soon',
+    storeUrl: null,
+    demo: null,
+    privacyId: 'tuliptide',
+    genre: { en: 'Puzzle', nl: 'Puzzel' },
+    schemaGenre: 'Puzzle',
+    subtitle: { en: 'Boats, sluices and blooms', nl: 'Laat de bollenvelden bloeien' },
+    action: {
+      en: 'Send boats full of bulbs around the field, open a sluice at the right moment and watch a picture come into bloom.',
+      nl: 'Stuur bootjes vol bollen rond het veld, zet op het juiste moment een sluis open en zie een tekening opbloeien.',
+    },
+    description: {
+      en: 'A boat full of tulip bulbs sails around the field. Along the way, the buds of its own color open up, until a whole picture is in bloom. 300 fields, and a different one every day.',
+      nl: 'Een bootje vol tulpenbollen vaart om het veld. Langs de kant ontluiken de knoppen van zijn kleur, tot er een tekening in bloei staat. 300 velden, en elke dag een ander veld.',
+    },
+    theme: '#bfe0a0',
+    heroAlt: {
+      en: 'Gameplay: boats full of bulbs sail around a field of tulips, and the buds of their color open one by one.',
+      nl: 'Spelbeeld: bootjes vol bollen varen om een tulpenveld, en de knoppen van hun kleur gaan een voor een open.',
+    },
+    clips: [
+      {
+        id: 'boats',
+        title: { en: 'Tap a boat and off it goes', nl: 'Tik op een bootje en het vaart' },
+        text: {
+          en: 'Along the way, the buds of its own color open up. But mind: a boat only sees the front bud, and your dock has just five spaces.',
+          nl: 'Langs de kant ontluiken de knoppen van zijn kleur. Maar let op: een bootje ziet alleen de voorste knop, en je steiger heeft maar vijf plekken.',
+        },
+      },
+      {
+        id: 'sluice',
+        title: { en: 'The water is yours', nl: 'Het water is van jou' },
+        text: {
+          en: 'Is a strip fully in bloom? Then the ditch beside it fills up. Open the sluice and your boats sail straight through the field.',
+          nl: 'Bloeit een strook helemaal? Dan loopt de sloot ernaast vol. Zet de sluis open en je bootjes varen dwars door het veld.',
+        },
+      },
+      {
+        id: 'picture',
+        title: { en: 'Every field becomes a picture', nl: 'Elk veld wordt een tekening' },
+        text: {
+          en: 'Every field you finish blooms on your own tulip map. Add a windmill, cows or a lighthouse, wherever you like.',
+          nl: 'Elk gehaald veld bloeit op je eigen bollenkaart. Zet er een molen, koeien of een vuurtoren neer, waar je maar wilt.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'field', alt: { en: 'Field 21 halfway: a boat sails around and the tulips of its color open', nl: 'Veld 21 halverwege: een bootje vaart rond en de tulpen van zijn kleur gaan open' } },
+      { id: 'butterfly', alt: { en: 'Field 13 in full bloom: the picture is a butterfly', nl: 'Veld 13 helemaal in bloei: de tekening is een vlinder' } },
+      { id: 'windmill', alt: { en: 'Field 86, with the windmill that switches the sluice by itself', nl: 'Veld 86, met de molen die zelf de sluis omzet' } },
+      { id: 'map', alt: { en: 'The tulip map with finished fields, a windmill, a cow, a farm and a balloon', nl: 'De bollenkaart met gehaalde velden, een molen, een koe, een boerderij en een ballon' } },
+      { id: 'night', alt: { en: 'Field 36 at night, with the swan as a boat', nl: 'Veld 36 in het nachtdecor, met de zwaan als boot' } },
+    ],
+    fair: {
+      free: {
+        en: ['Every field can be won without helpers', 'Works offline, with no timer and no lives that run out', 'Never an ad during a field or after you lose', 'No surprise boxes'],
+        nl: ['Elk veld is zonder hulpjes te winnen', 'Werkt zonder internet, zonder klok en zonder levens die opraken', 'Nooit reclame tijdens een veld of nadat je verliest', 'Geen kisten met een verrassing'],
+      },
+      buy: {
+        en: 'Tulip Tide is free. You can buy Guldens, a starter pack and a bloom pass, but everything in the game can be earned without paying. The bloom pass is a one-time purchase, not a subscription.',
+        nl: 'Tulip Tide is gratis. Je kunt Guldens, een starterspakket en een bloeipas kopen, maar alles in het spel is ook zonder geld te halen. De bloeipas is een eenmalige aankoop, geen abonnement.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between fields are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de velden.',
+      },
+    },
+    faq: [
+      {
+        q: { en: 'What does the sluice do?', nl: 'Wat doet de sluis?' },
+        a: {
+          en: 'When a strip is fully in bloom, the ditch beside it fills up. Open the sluice and your boats sail straight through the field. Around or through: you choose for every boat.',
+          nl: 'Bloeit een strook helemaal, dan loopt de sloot ernaast vol. Zet de sluis open en je bootjes varen dwars door het veld. Rondom of erdoor: per bootje kies je zelf.',
+        },
+      },
+      {
+        q: { en: 'Do I have to play every day?', nl: 'Moet ik elke dag spelen?' },
+        a: {
+          en: 'No. There is a different field every day, with its own reward, but skipping a day costs you nothing.',
+          nl: 'Nee. Elke dag is er een ander veld, met een eigen beloning, maar een dag overslaan kost je niets.',
+        },
+      },
+      {
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
+        a: {
+          en: 'Tap “Restore purchases”. You will find it in the shop and in Settings. The starter pack and No ads come back; Guldens and a bloom pass only exist on your device. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat in de winkel en in de instellingen. Het starterspakket en Zonder reclame komen terug; Guldens en een bloeipas staan alleen op je toestel. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
 ];
 
 /** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
@@ -637,13 +732,6 @@ export const UPCOMING: { name: string; text: T }[] = [
     text: {
       en: 'A sliding puzzle. Slide every tile across the wooden floor and out through the door in its own colour.',
       nl: 'Een schuifpuzzel. Schuif elke tegel over de houten vloer, door de deur in zijn eigen kleur.',
-    },
-  },
-  {
-    name: 'Tulip Tide',
-    text: {
-      en: 'Send boats full of bulbs around the field and open a sluice at the right moment. Then the field bursts into bloom.',
-      nl: 'Stuur bootjes vol bollen rond het veld en zet op het juiste moment een sluis open. Dan komt het veld in bloei.',
     },
   },
 ];

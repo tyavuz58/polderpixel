@@ -17,7 +17,7 @@ import {
 } from 'three';
 import { sound } from './sound';
 import { Pool, Sparks, uniforms as U } from './voxels';
-import { buildWorld, cube, SPOT } from './world';
+import { buildWorld, cube, FIELD, SPOT } from './world';
 
 type V3 = [number, number, number];
 interface Look {
@@ -43,6 +43,7 @@ const LOOK: Record<string, Look> = {
   breaklight: { top: 0x120a26, mid: 0x43287c, sun: 0xa79cc4, amb: 0x81789f, at: [0, -0.3, -1], disc: 0, stars: 1, glow: 1, fog: 0.0095, wave: 0.5 },
   fathomglow: { top: 0x2aa39c, mid: 0x0b4c5a, sun: 0xe6dcc0, amb: 0x86a8a8, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 1, fog: 0.0125, wave: 0.5 },
   bellfall: { top: 0x1d5a4c, mid: 0xf2cf8e, sun: 0xffdf9e, amb: 0x9c9a84, at: [-0.34, 0.2, -1], disc: 1.1, stars: 0, glow: 0.85, fog: 0.0068, wave: 0.8 },
+  'tulip-tide': { top: 0x7fd3c8, mid: 0xfaf3c8, sun: 0xfff2c8, amb: 0xb6c7ae, at: [0.45, 0.5, -1], disc: 0.9, stars: 0, glow: 0.2, fog: 0.005, wave: 1 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -66,6 +67,7 @@ const SHOTS: Shot[] = [
   { world: 'breaklight', spot: SPOT.gate, pos: [-3, 17, 46], look: [0, 7.5, 0], tall: [0, 0.38], wide: [-0.34, 0], span: 44, pol: [-6.5, 0.3, 14] },
   { world: 'fathomglow', spot: SPOT.sea, pos: [4, 13, 48], look: [0, 9.5, 0], tall: [0, 0.4], wide: [0.32, 0.02], span: 46, pol: [-11, 0.4, 13] },
   { world: 'bellfall', spot: SPOT.belfry, pos: [-5, 20, 74], look: [0, 22.5, 0], tall: [0, 0.5], wide: [-0.3, 0], span: 60, pol: [10, 0.4, 13] },
+  { world: 'tulip-tide', spot: SPOT.bulbs, pos: [4, 33, 62], look: [0, 0, 9], tall: [0, 0.6], wide: [0.37, -0.08], span: 50, pol: [12, 0.6, 31] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -360,6 +362,98 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     sound.tone(300, 180, 0.12, 0.1, 'square');
   };
   const nextAim = (): number => [-4.5, 3, -1.5, 6, -6.5, 1][dropped % 6] ?? 0;
+  // Tulip Tide: bootjes varen om het veld. Waar ze langskomen, gaan de tulpen van hun kleur open.
+  const N = FIELD.n;
+  const LAP = FIELD.ring * 8;
+  const HUE: Record<string, number> = { Y: 0xf7c331, R: 0xd62839, P: 0x7b4bb3, W: 0xfffdf5, O: 0xf5822a, B: 0x3f7fd1, K: 0xff8fb8, G: 0x3fa64e };
+  /** De tekeningen, van achter naar voren. G = blad: dat staat er al. */
+  const PICS = [
+    'PPPPPPPPPPPP/PYYRYRRYRYYP/PYYRRRRRRYYP/PYYRRRRRRYYP/PYYRRRRRRYYP/PYYYRRRRYYYP/PYYYYGGYYYYP/PYGYYGGYYGYP/PYGGYGGYGGYP/PYYGGGGGGYYP/PYYYYGGYYYYP/PPPPPPPPPPPP',
+    'WWWWWWWWWWWW/WWKKWWWWKKWW/WKRRKWWKRRKW/WKRRRKKRRRKW/WKRRRRRRRRKW/WKRRRRRRRRKW/WWKRRRRRRKWW/WWWKRRRRKWWW/WWWWKRRKWWWW/WWWWWKKWWWWW/WWWWWWWWWWWW/WWWWWWWWWWWW',
+    'YYYYYYYYYYYY/YYYYYWYYYYYY/YYYYWWYOYYYY/YYYWWWYOOYYY/YYWWWWYOOOYY/YWWWWWYOOOOY/YYYYYYYYYYYY/YPPPPPPPPPPY/YYPPPPPPPPYY/BBBBBBBBBBBB/BBBBBBBBBBBB/BBBBBBBBBBBB',
+  ].map((p) => p.split('/'));
+  const BED = add(SPOT.bulbs, [0, 0, FIELD.z]);
+  const heads = new Pool(N * N);
+  scene.add(heads.mesh);
+  interface Tulip { c: string; k: number; on: boolean; s: number; x: number; z: number }
+  const tulips: Tulip[] = Array.from({ length: N * N }, (_, n) => {
+    const x = ((n % N) - (N - 1) / 2) * FIELD.pitch;
+    const z = (Math.floor(n / N) - (N - 1) / 2) * FIELD.pitch;
+    // Het punt op de route waar een bootje het dichtst langs deze tulp komt.
+    const R = FIELD.ring;
+    const s = Math.abs(z) >= Math.abs(x) ? (z > 0 ? (x <= 0 ? -x : LAP - x) : 3 * R + x + R) : x < 0 ? R + R - z : 5 * R + z + R;
+    return { c: 'Y', k: 0, on: false, s, x, z };
+  });
+  /** Plek op de vaarroute, met de klok mee vanaf het midden van de voorkant. Geeft de koers terug. */
+  const sail = (dist: number, out: Vector3): number => {
+    const R = FIELD.ring;
+    let d = ((dist % LAP) + LAP) % LAP;
+    if (d < R) { out.set(BED.x - d, -1.1, BED.z + R); return Math.PI; }
+    d -= R;
+    if (d < 2 * R) { out.set(BED.x - R, -1.1, BED.z + R - d); return Math.PI / 2; }
+    d -= 2 * R;
+    if (d < 2 * R) { out.set(BED.x - R + d, -1.1, BED.z - R); return 0; }
+    d -= 2 * R;
+    if (d < 2 * R) { out.set(BED.x + R, -1.1, BED.z - R + d); return -Math.PI / 2; }
+    out.set(BED.x + R - (d - 2 * R), -1.1, BED.z + R);
+    return -Math.PI;
+  };
+  /** 0 = weg, 1 = wacht op de steiger, 2 = springt in de sloot, 3 = vaart. */
+  interface Boat { g: Group; c: string; state: number; s: number; t: number; slot: number; turn: number }
+  const boats: Boat[] = Object.keys(HUE).filter((c) => c !== 'G').map((c) => {
+    const g = world.boat(HUE[c] ?? 0);
+    g.visible = false;
+    scene.add(g);
+    return { g, c, state: 0, s: 0, t: 0, slot: 0, turn: Math.PI };
+  });
+  const berth = (slot: number, out: Vector3): Vector3 => out.set(BED.x + (slot - 2) * 4.4, 0.6, BED.z - FIELD.z + 24);
+  let pic = 0;
+  let fields = 0;
+  let idle = 0;
+  let party = 0;
+  let plucked = 0;
+  /** Zet een nieuw veld klaar. `head`: het eerste bootje is al een eind onderweg. */
+  const deal = (head = 0): void => {
+    const rows = PICS[pic % PICS.length] ?? [];
+    const count: Record<string, number> = {};
+    tulips.forEach((u, n) => {
+      u.c = rows[Math.floor(n / N)]?.[n % N] ?? 'Y';
+      u.on = u.c === 'G';
+      if (!u.on) count[u.c] = (count[u.c] ?? 0) + 1;
+      heads.paint(n, u.on ? (HUE['G'] ?? 0) : 0x8ed26a, 0);
+    });
+    const order = Object.keys(count).sort((a, b) => (count[b] ?? 0) - (count[a] ?? 0));
+    for (const b of boats) {
+      b.slot = order.indexOf(b.c);
+      b.state = b.slot < 0 ? 0 : 1;
+      b.g.visible = b.state > 0;
+      b.g.scale.setScalar(1);
+      b.g.rotation.set(0, Math.PI, 0);
+      berth(b.slot, b.g.position);
+    }
+    const first = boats.find((b) => b.slot === 0);
+    if (head && first) {
+      Object.assign(first, { state: 3, s: head * LAP });
+      tulips.forEach((u, n) => {
+        if (u.c !== first.c || u.s > head * LAP) return;
+        u.on = true;
+        u.k = 1;
+        heads.paint(n, HUE[u.c] ?? 0xffffff, 0.3);
+      });
+    }
+    idle = 0;
+  };
+  const launch = (): boolean => {
+    const b = boats.filter((x) => x.state === 1).sort((x, y) => x.slot - y.slot)[0];
+    if (!b) return false;
+    b.state = 2;
+    b.t = 0;
+    idle = 0;
+    sound.tone(330, 520, 0.18, 0.16);
+    return true;
+  };
+  deal(0.34);
+
   const act: Record<string, (down: boolean, e?: PointerEvent) => void> = {
     night: (down) => {
       if (down) gust = Math.min(1.4, gust + 0.75);
@@ -394,6 +488,11 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
     const at = ray.ray.intersectPlane(front, new Vector3());
     drop(at ? at.x - TOWER.x : nextAim());
+  };
+  act['tulip-tide'] = (down) => {
+    if (!down) return;
+    // Is het veld af, dan komt het volgende meteen.
+    if (!launch() && party > 0) party = Math.min(party, 0.4);
   };
   for (const [name, fn] of Object.entries(act)) {
     const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
@@ -502,7 +601,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     blend(U.uAmb.value, L.amb, L.amb, 0);
     U.uGlow.value = L.glow;
     // In de mist blaast de wind het zicht een stukje open.
-    const inMist = clamp(1 - Math.abs(t - 7));
+    const inMist = clamp(1 - Math.abs(t - 8));
     U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
     U.uWave.value = L.wave;
     U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
@@ -589,6 +688,8 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (Math.abs(t - 4) < 0.95) ruin(dt * slow);
     if (Math.abs(t - 5) < 0.95) deep(dt * slow);
     if (Math.abs(t - 6) < 0.95) chime(dt * slow);
+    if (Math.abs(t - 7) < 0.95) bloom(dt * slow);
+    heads.mesh.visible = Math.abs(t - 7) < 1.6;
     rain.mesh.visible = Math.abs(t - 3) < 0.8;
 
     const g = Math.abs(U.uWind.value);
@@ -838,6 +939,75 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     }
   };
 
+  const bloom = (dt: number): void => {
+    idle += dt;
+    plucked -= dt;
+    const busy = boats.some((b) => b.state > 1);
+    if (!busy && idle > 1.3) launch();
+    for (const b of boats) {
+      if (b.state === 2) {
+        // Met een boogje van de steiger in de sloot.
+        b.t += dt * 2.2;
+        sail(0, p);
+        berth(b.slot, tmp).lerp(p, smooth(clamp(b.t)));
+        tmp.y += Math.sin(clamp(b.t) * Math.PI) * 3;
+        b.g.position.copy(tmp);
+        if (b.t >= 1) { b.state = 3; b.s = 0; b.turn = Math.PI; }
+      } else if (b.state === 3) {
+        b.s += dt * 17;
+        const course = sail(b.s, b.g.position);
+        // Kortste bocht naar de nieuwe koers.
+        b.turn += Math.atan2(Math.sin(course - b.turn), Math.cos(course - b.turn)) * (1 - Math.exp(-dt * 9));
+        b.g.rotation.set(Math.sin(time * 3 + b.slot) * 0.04, b.turn, Math.sin(time * 2.3 + b.slot) * 0.05);
+        b.g.position.y += Math.sin(time * 2.6 + b.slot) * 0.08;
+        if (Math.random() < dt * 9) sparks.emit(b.g.position, [(Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2], { c: 0xdff6ff, glow: 0.5, life: 0.6, s: [0.3, 0.12, 0.3] });
+        tulips.forEach((u) => {
+          if (u.on || u.c !== b.c || u.s > b.s + 1) return;
+          u.on = true;
+          if (plucked <= 0) { plucked = 0.07; sound.tone(660 + (u.s / LAP) * 660, 660 + (u.s / LAP) * 660, 0.22, 0.07, 'sine'); }
+        });
+        if (b.s >= LAP + 1.5) {
+          b.state = 0;
+          b.g.visible = false;
+          for (let k = 0; k < 10; k++) sparks.emit(b.g.position, [(Math.random() - 0.5) * 6, 3 + Math.random() * 4, (Math.random() - 0.5) * 6], { c: HUE[b.c] ?? 0xffffff, glow: 0.8, g: 12, life: 0.7, s: [0.4, 0.4, 0.4] });
+        }
+      } else if (b.state === 1) {
+        berth(b.slot, b.g.position);
+        b.g.rotation.set(0, Math.PI, 0);
+      }
+    }
+    let open = 0;
+    tulips.forEach((u, n) => {
+      const was = u.k;
+      u.k = clamp(u.k + (u.on ? dt * 3.2 : -dt * 2.4));
+      if (u.on) open++;
+      if (u.c === 'G') { heads.put(n, BED.x + u.x, 0.05, BED.z + u.z, 1.7, 0.7, 1.7); return; }
+      if (was === 0 && u.k > 0) heads.paint(n, HUE[u.c] ?? 0xffffff, 0.3);
+      else if (was > 0 && u.k === 0) heads.paint(n, 0x8ed26a, 0);
+      // Een knop springt open met een kleine veer.
+      const e = u.k <= 0 ? 0 : 1 - Math.pow(1 - u.k, 3) * Math.cos(u.k * 5);
+      const wide = mix(0.6, 1.6, e);
+      heads.put(n, BED.x + u.x, mix(0.75, 1.15, e), BED.z + u.z, wide, mix(0.8, 1.1, e), wide);
+    });
+    heads.flush();
+    // Alles in bloei: even feest, dan het volgende veld.
+    if (open === N * N && !party) {
+      party = 4.2;
+      fields++;
+      sound.tone(523, 1046, 0.7, 0.2, 'sine');
+    }
+    if (party > 0) {
+      party -= dt;
+      if (Math.random() < dt * 26) {
+        const u = tulips[Math.floor(Math.random() * tulips.length)];
+        if (u) sparks.emit([BED.x + u.x, 1.6, BED.z + u.z], [(Math.random() - 0.5) * 3, 6 + Math.random() * 6, (Math.random() - 0.5) * 3], { c: HUE[u.c] ?? 0xffffff, glow: 0.9, g: 10, life: 1.1, s: [0.45, 0.45, 0.45] });
+      }
+      if (party <= 0) { party = 0; pic++; deal(); }
+    }
+    world.balloon.position.y = 17 + Math.sin(time * 0.5) * 1.2;
+    world.balloon.rotation.y = Math.sin(time * 0.2) * 0.3;
+  };
+
   // ---------------------------------------------------------------- lus
   let raf = 0;
   let prev = 0;
@@ -871,6 +1041,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
   new IntersectionObserver((es) => { visible = es[es.length - 1]?.isIntersecting ?? true; sync(); }).observe(document.getElementById('main') as HTMLElement);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; stop(); document.documentElement.classList.remove('gl', 'gl-on'); });
 
+  bloom(0);
   document.documentElement.classList.add('gl');
   resize();
   t = place();
@@ -891,7 +1062,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
           charge = day = dawnNow;
           for (let s = 0; s < secs * 30; s++) frame(1 / 30);
         },
-        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, drops: dropped, notes, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, drops: dropped, notes, sailing: boats.filter((b) => b.state > 1).length, open: tulips.filter((u) => u.on && u.c !== 'G').length, fields, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
       },
     });
   }

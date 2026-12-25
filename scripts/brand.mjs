@@ -37,6 +37,7 @@ const FACE = {
   rocketbike: ['bungee/files/bungee', '#FF6B2C', '#14161F', 'linear-gradient(#2E2A5C,#5B4B8A 45%,#D9849A)', '#FFF4E0'],
   'snackbar-tycoon': ['lilita-one/files/lilita-one', '#2E1C14', '#FFF3D1', '#FFC83D', '#2E1C14'],
   fathomglow: ['unbounded/files/unbounded', '#3DFFC5', '#03121C', 'radial-gradient(circle at 80% 0%,#1C8A88,#07323A 50%,#03121C)', '#E8FFF8'],
+  'tulip-tide': ['baloo-2/files/baloo-2@800', '#0F6B5C', '#7A4B32', 'repeating-linear-gradient(105deg,#C5E6A6 0 90px,#B8DD98 90px 180px)', '#1F3A3A'],
   bellfall: ['rammetto-one/files/rammetto-one', '#FBF0DA', '#D9A441', 'radial-gradient(circle at 80% 0%,#2F6B5C,#12352E 55%,#0C2420)', '#F3D9A0'],
   breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
@@ -47,11 +48,13 @@ const sans = b64('node_modules/@fontsource-variable/instrument-sans/files/instru
 for (const g of GAMES)
   for (const lang of ['en', 'nl']) {
     const [font, ink, edge, bg, sub] = FACE[g.id];
-    await page.setContent(`<style>@font-face{font-family:T;src:url(${b64(`node_modules/@fontsource/${font}-latin-400-normal.woff2`, 'font/woff2')})}
+    // Achter een @ staat het gewicht van de letter (standaard 400).
+    const [face, weight = '400'] = font.split('@');
+    await page.setContent(`<style>@font-face{font-family:T;font-weight:${weight};src:url(${b64(`node_modules/@fontsource/${face}-latin-${weight}-normal.woff2`, 'font/woff2')})}
       @font-face{font-family:S;src:url(${sans});font-weight:400 700}
       *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:${bg};overflow:hidden;position:relative}
       .i{position:absolute;left:56px;top:44px;width:132px;border-radius:29px}
-      h1{position:absolute;left:216px;top:46px;font:400 78px/1 T;color:${ink};white-space:nowrap}
+      h1{position:absolute;left:216px;top:46px;font:${weight} 78px/1 T;color:${ink};white-space:nowrap}
       p{position:absolute;left:218px;top:134px;font:600 32px/1.2 S;color:${sub}}
       .s{position:absolute;left:56px;top:212px;width:1088px;border:6px solid ${g.id === 'snackbar-tycoon' ? ink : edge};border-radius:${g.id === 'rocketbike' ? 0 : 16}px}</style>
       <img class="i" src="${b64(`${P}${g.id}-icon.png`, 'image/png')}"><h1>${g.name}</h1><p>${g.subtitle[lang]}</p>

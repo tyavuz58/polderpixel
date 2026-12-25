@@ -1,4 +1,4 @@
-/** Het landschap: één polder met acht plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
+/** Het landschap: één polder met negen plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
 import { Group, type Mesh } from 'three';
 import { pixelWord } from '../../lib/pixels';
 import { Vox } from './voxels';
@@ -11,6 +11,7 @@ export const SPOT = {
   gate: [22, 0, -95],
   sea: [-178, 0, -170],
   belfry: [-122, 0, -40],
+  bulbs: [-100, 0, 85],
   mist: [-50, 0, -105],
 } as const;
 /** Grond die een plek zelf legt: x van, x tot, z van, z tot. */
@@ -22,6 +23,7 @@ const LAND: Record<keyof typeof SPOT, [number, number, number, number]> = {
   gate: [-30, 30, -30, 48],
   sea: [-46, 46, -40, 62],
   belfry: [-30, 30, -26, 40],
+  bulbs: [-40, 40, -34, 46],
   mist: [-34, 34, -30, 46],
 };
 
@@ -153,6 +155,9 @@ export interface World {
   /** De klokkentoren van Bellfall en zijn knikkers. */
   belfry: Belfry;
   marble: () => Mesh;
+  /** Bootje van Tulip Tide met een lading in één kleur; de boeg wijst naar +x. */
+  boat: (color: number) => Group;
+  balloon: Group;
 }
 export interface Belfry {
   /** Klokken en pinnen in het vlak van de toren: x en y in maten van de plek zelf. */
@@ -761,6 +766,86 @@ function buildBelfry(root: Group): Belfry {
   return { bells, pegs, hopper };
 }
 
+/** Tulip Tide, van boven gezien: een vierkant veld van 12 × 12 tulpen met een sloot eromheen. */
+export const FIELD = { n: 12, pitch: 2, /** Midden van het veld, vanaf de plek. */ z: -2, /** Afstand van het midden tot het midden van de sloot. */ ring: 14.2 };
+
+/** Tulip Tide: een bollenveld met een ringsloot, een steiger en de dingen van de bollenkaart. */
+function buildBulbs(root: Group): Pick<World, 'boat' | 'balloon'> {
+  const g = new Group();
+  const v = new Vox();
+  const r = rnd(73);
+  const half = (FIELD.n * FIELD.pitch) / 2;
+  const out = FIELD.ring + (FIELD.ring - half);
+  // Lichtgroen gras in schuine banen, net als de achtergrond van het spel.
+  for (let x = -40; x < 40; x++)
+    for (let z = -34; z < 46; z++) {
+      if (Math.max(Math.abs(x), Math.abs(z - FIELD.z)) <= out) continue;
+      v.set(x, -1, z, ((x + z + 80) >> 3) % 2 ? 0x8fd06a : 0x9dd877);
+    }
+  v.free([0, -1, FIELD.z], [half * 2 + 0.6, 1, half * 2 + 0.6], 0x2f7d3a);
+  for (let i = 0; i < FIELD.n; i++)
+    for (let j = 0; j < FIELD.n; j++) {
+      const x = (i - (FIELD.n - 1) / 2) * FIELD.pitch;
+      const z = FIELD.z + (j - (FIELD.n - 1) / 2) * FIELD.pitch;
+      v.free([x, -0.46, z], [1.8, 0.1, 1.8], (i + j) % 2 ? 0x3a8f47 : 0x348541).free([x, 0.1, z], [0.2, 1.1, 0.2], 0x4fae4a);
+    }
+  // De sloot: blokjes water die deinen, tussen twee houten randen.
+  for (let x = -out + 1; x < out; x += 2)
+    for (let z = -out + 1; z < out; z += 2) {
+      if (Math.max(Math.abs(x), Math.abs(z)) < half + 0.5) continue;
+      v.free([x, -1.6, z + FIELD.z], [2, 1, 2], pick([0x3aa0c8, 0x45acd2, 0x3596be], r()), { wave: 0.3 });
+      if (r() < 0.13) v.free([x, -1.02, z + FIELD.z], [1.1, 0.1, 0.25], 0xbfe9f5, { wave: 0.3 });
+    }
+  for (const [a, w] of [[half + 0.2, 0.5], [out + 0.5, 1]] as const) {
+    const l = a * 2 + w;
+    for (const s of [-1, 1]) v.free([0, -0.75, FIELD.z + s * a], [l, 1.3, w], 0x7a4b32).free([s * a, -0.75, FIELD.z], [w, 1.3, l], 0x7a4b32);
+  }
+  // De steiger met vijf plekken.
+  v.free([0, -0.4, 24], [24, 0.7, 6], 0x8a5a3c).free([0, -0.1, 24], [22.6, 0.3, 4.6], 0x6b4129);
+  for (let i = 0; i < 5; i++) v.free([(i - 2) * 4.4, 0.1, 24], [3.6, 0.2, 3.6], 0x5a3524);
+  for (const x of [-12, -6, 0, 6, 12]) v.free([x, -0.6, 27.2], [0.7, 2, 0.7], 0x5a3524);
+  // Van de bollenkaart: een boerderij, een molentje, koeien en ronde struiken.
+  v.box(-33, 0, -26, 11, 4, 7, 0xfff8ea).box(-28, 0, -19, 2, 3, 1, 0x0f6b5c).box(-32, 1, -19, 1, 2, 1, 0xffd98a, { glow: 0.6 }).box(-30, 1, -19, 1, 2, 1, 0xffd98a, { glow: 0.6 }).box(-24, 1, -19, 1, 2, 1, 0xffd98a, { glow: 0.6 });
+  for (let k = 0; k < 4; k++) v.box(-34 + k, 4 + k, -27, 13 - k * 2, 1, 9, 0x8a5a3c);
+  v.free([28, 3.5, -24], [5, 8, 5], 0x8a5a3c).free([28, 8.4, -24], [3.8, 2.4, 3.8], 0x7a4b32).free([28, 10.2, -24], [4.4, 1.2, 4.6], 0x5a3524).free([28, 1.4, -21.4], [1.2, 2.6, 0.2], 0xfff8ea);
+  v.free([28, 9, -21.1], [12, 0.8, 0.25], 0xfff8ea).free([28, 9, -21.1], [0.8, 12, 0.25], 0xfff8ea).free([28, 9, -20.9], [1, 1, 0.3], 0x5a3524);
+  const bush = (x: number, z: number, s: number): void => {
+    v.free([x, s * 0.45, z], [s * 1.7, s, s * 1.7], 0x3f9a5a).free([x, s * 1.05, z], [s * 1.15, s * 0.6, s * 1.15], 0x4aa866).free([x - s * 0.3, s * 1.2, z + s * 0.3], [s * 0.4, s * 0.25, s * 0.4], 0x6cc47f);
+  };
+  for (const [x, z, s] of [[-30, 4, 2.6], [-26, 7, 1.8], [30, 6, 2.4], [34, 2, 1.7], [-34, 30, 2.2], [33, 33, 2.6], [29, 36, 1.7], [-20, -29, 2], [16, -30, 2.4], [-36, -8, 1.8]] as const) bush(x, z, s);
+  cow(v, -29, -0.6, 17, 1);
+  cow(v, 27, -0.6, 21, -1);
+  for (const [x, z, c] of [[-24, 34, 0xff8fb8], [-27, 37, 0xf7c331], [22, 40, 0xd62839], [36, 14, 0x7b4bb3]] as const) tulips(v, x, -0.5, z, c);
+  fence(v, -38, -0.5, 42, 9);
+  g.add(v.mesh());
+
+  // De luchtballon: roze met witte banen.
+  const balloon = new Group();
+  const b = new Vox(0.01);
+  for (let y = 0; y < 9; y++) {
+    const w = [3.2, 5.6, 7.4, 8.4, 8.8, 8.4, 7.2, 5.2, 2.8][y] ?? 3;
+    for (let k = -2; k <= 2; k++) b.free([(k * w) / 5, y * 1.15, 0], [w / 5 + 0.02, 1.2, w * (1 - Math.abs(k) * 0.16)], k % 2 ? 0xfff8ea : 0xff4f8b, { glow: 0.25 });
+  }
+  b.free([0, -3.4, 0], [1.8, 1.4, 1.8], 0xb8733f).free([-0.8, -1.8, 0], [0.12, 2.2, 0.12], 0x5a3524).free([0.8, -1.8, 0], [0.12, 2.2, 0.12], 0x5a3524);
+  balloon.add(b.mesh());
+  balloon.position.set(-24, 17, -18);
+  g.add(balloon);
+  g.position.set(...SPOT.bulbs);
+  root.add(g);
+
+  const boat = (color: number): Group => {
+    const s = new Group();
+    s.add(
+      new Vox(0.02)
+        .free([0, 0, 0], [3.6, 0.9, 2], 0x8a5a3c).free([2.1, 0.05, 0], [0.9, 0.8, 1.4], 0x7a4b32).free([2.7, 0.1, 0], [0.5, 0.6, 0.7], 0x7a4b32).free([-1.9, 0.1, 0], [0.4, 1, 1.6], 0x7a4b32)
+        .free([0, 0.5, 0], [3.2, 0.3, 1.5], 0x5a3524).free([-0.1, 0.95, 0], [2.5, 0.8, 1.3], color, { glow: 0.3 }).free([-0.1, 1.45, 0], [1.5, 0.45, 0.9], color, { glow: 0.3 })
+        .mesh(),
+    );
+    return s;
+  };
+  return { boat, balloon };
+}
+
 /** Een glazen knikker: mintgroen met een lichtje. */
 function marble(): Mesh {
   return new Vox(0).free([0, 0, 0], [1.15, 1.15, 1.15], 0x9fe8d2, { glow: 1 }).free([0.22, 0.26, 0.55], [0.36, 0.36, 0.12], 0xffffff, { glow: 1 }).free([-0.1, -0.2, 0.56], [0.5, 0.18, 0.1], 0xd9432f, { glow: 0.8 }).mesh();
@@ -879,8 +964,10 @@ export async function buildWorld(breathe: () => Promise<void>): Promise<World> {
   await breathe();
   const belfry = buildBelfry(root);
   await breathe();
+  const bulbs = buildBulbs(root);
+  await breathe();
   buildMist(root);
   const clouds = buildClouds(root);
   await breathe();
-  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster, ...sea, swimmer, belfry, marble };
+  return { root, mill, clouds, ...canal, bar: mill.pol, ...street, slime, tower, ...gate, monster, ...sea, swimmer, belfry, marble, ...bulbs };
 }
