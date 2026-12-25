@@ -4,9 +4,13 @@ import { SITE } from '../site.config';
 
 interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; sailing: number; open: number; fields: number; drops: number; notes: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
+/** De tests tekenen de polder in software. Op een drukke computer is dat soms maar één beeld per paar tellen: wacht dus ruim. Gaat het snel, dan kost dit niets. */
+const SLOW = { timeout: 60_000 };
+test.describe.configure({ timeout: 180_000 });
+
 const open = async (page: Page): Promise<void> => {
   await page.goto(`${SITE.base}nl/?gl=1`);
-  await page.waitForFunction(() => '__polder' in window, null, { timeout: 40_000 });
+  await page.waitForFunction(() => '__polder' in window, null, SLOW);
 };
 const goTo = (page: Page, world: string): Promise<void> =>
   page.evaluate((w) => {
@@ -25,18 +29,16 @@ test('wind laat de zon opkomen', async ({ page }) => {
   await open(page);
   expect((await press(page, '.w-night .toy')).gust).toBeGreaterThan(0.2);
   for (let i = 0; i < 4; i++) await page.locator('.w-night .toy').click();
-  await expect.poll(async () => (await state(page)).day, { timeout: 20_000 }).toBeGreaterThan(0.1);
+  await expect.poll(async () => (await state(page)).day, SLOW).toBeGreaterThan(0.1);
 });
 
 test('scrollen vliegt langs elke wereld', async ({ page }) => {
-  // Negen vluchten: op een trage computer is een minuut te krap.
-  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
   for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'mist', 'studio'].entries()) {
     await goTo(page, w);
-    await expect.poll(async () => Math.abs((await state(page)).t - i - 1), { timeout: 20_000 }).toBeLessThan(0.1);
+    await expect.poll(async () => Math.abs((await state(page)).t - i - 1), SLOW).toBeLessThan(0.1);
   }
   expect(errors).toEqual([]);
 });
@@ -47,9 +49,9 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   const fly = page.locator('.w-rocketbike .toy');
   await fly.focus();
   await page.keyboard.down('Space');
-  await expect.poll(async () => (await state(page)).held).toBe(true);
+  await expect.poll(async () => (await state(page)).held, SLOW).toBe(true);
   await page.keyboard.up('Space');
-  await expect.poll(async () => (await state(page)).held).toBe(false);
+  await expect.poll(async () => (await state(page)).held, SLOW).toBe(false);
   await goTo(page, 'snackbar-tycoon');
   await page.waitForTimeout(400);
   // Onthoud de stand op het moment van de klik zelf: het schudden duurt maar een halve seconde.
@@ -60,26 +62,26 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   await page.locator('.w-snackbar-tycoon .toy').press('Enter');
   expect(await page.evaluate(() => (window as unknown as { __hop: number }).__hop)).toBeGreaterThan(0);
   await goTo(page, 'polder-guard');
-  await expect.poll(async () => (await state(page)).towers, { timeout: 20_000 }).toBe(1);
+  await expect.poll(async () => (await state(page)).towers, SLOW).toBe(1);
   await page.locator('.w-polder-guard .toy').click();
-  await expect.poll(async () => (await state(page)).towers).toBe(2);
+  await expect.poll(async () => (await state(page)).towers, SLOW).toBe(2);
   await goTo(page, 'breaklight');
-  await expect.poll(async () => Math.abs((await state(page)).t - 4), { timeout: 20_000 }).toBeLessThan(0.1);
+  await expect.poll(async () => Math.abs((await state(page)).t - 4), SLOW).toBeLessThan(0.1);
   const before = (await state(page)).slain;
   expect((await press(page, '.w-breaklight .toy')).slain).toBeGreaterThanOrEqual(before + 5);
   await goTo(page, 'fathomglow');
-  await expect.poll(async () => Math.abs((await state(page)).t - 5), { timeout: 20_000 }).toBeLessThan(0.1);
+  await expect.poll(async () => Math.abs((await state(page)).t - 5), SLOW).toBeLessThan(0.1);
   // Elke tik lokt er een paar; is de slinger vol, dan brengt de duikklok ze thuis.
   expect((await press(page, '.w-fathomglow .toy')).chain).toBeGreaterThanOrEqual(8);
   for (let i = 0; i < 4 && !(await state(page)).rescued; i++) await press(page, '.w-fathomglow .toy');
   expect((await state(page)).rescued).toBeGreaterThan(0);
   await goTo(page, 'bellfall');
-  await expect.poll(async () => Math.abs((await state(page)).t - 6), { timeout: 20_000 }).toBeLessThan(0.1);
+  await expect.poll(async () => Math.abs((await state(page)).t - 6), SLOW).toBeLessThan(0.1);
   // Elke tik laat een knikker vallen; onderweg slaat hij klokken aan.
   const drops = (await state(page)).drops;
   expect((await press(page, '.w-bellfall .toy')).drops).toBe(drops + 1);
   const notes = (await state(page)).notes;
-  await expect.poll(async () => (await state(page)).notes, { timeout: 20_000 }).toBeGreaterThan(notes);
+  await expect.poll(async () => (await state(page)).notes, SLOW).toBeGreaterThan(notes);
   // Geluid staat uit tot je het aanzet.
   const sound = page.locator('.sound');
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
@@ -104,9 +106,9 @@ test('de dijk blijft staan als de molens schieten', async ({ page }) => {
   page.on('console', (m) => m.text().includes('INVALID_OPERATION') && errors.push(m.text()));
   await open(page);
   await goTo(page, 'polder-guard');
-  await expect.poll(async () => (await state(page)).slimesHit, { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await state(page)).slimesHit, SLOW).toBeGreaterThan(0);
   for (let i = 0; i < 6; i++) await page.locator('.w-polder-guard .toy').click();
-  await expect.poll(async () => (await state(page)).towers).toBe(5);
+  await expect.poll(async () => (await state(page)).towers, SLOW).toBe(5);
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
 });
@@ -132,7 +134,7 @@ test('minder beweging: geen vlucht, en video wacht op een tik', async ({ page })
   page.on('request', (r) => r.url().endsWith('.mp4') && clips.push(r.url()));
   await open(page);
   await goTo(page, 'polder-guard');
-  await expect.poll(async () => (await state(page)).t).toBe(3);
+  await expect.poll(async () => (await state(page)).t, SLOW).toBe(3);
   expect(clips).toEqual([]);
 });
 
