@@ -50,13 +50,15 @@ const x = {
     privacy: 'Lees het privacybeleid',
   },
 }[lang];
+/** Een spel dat nog gemaakt wordt, kan niemand spelen: daar is nog geen hulp bij nodig. */
+const games = GAMES.filter((g) => g.status !== 'dev');
 ---
 
 <Base lang={lang} path="support/" title={`${x.title} · ${STUDIO.name}`} description={x.description} theme="#F4F1EA" bodyClass="paper">
   <div class="page">
     <PixelText as="h1" text={x.h1} />
     <p class="lead">{x.lead}</p>
-    <ul class="jump">{GAMES.map((g) => <li><a href={`#${g.id}`}>{g.name}</a></li>)}</ul>
+    <ul class="jump">{games.map((g) => <li><a href={`#${g.id}`}>{g.name}</a></li>)}</ul>
     <section class="contact" id="contact">
       <h2>{x.mail}</h2>
       <p>{x.mailText}</p>
@@ -67,7 +69,7 @@ const x = {
       <p style="margin-top:12px;max-width:64ch">{x.restoreText}</p>
     </section>
     {
-      GAMES.map((g) => (
+      games.map((g) => (
         <section class={`s-game g-${g.id}`} id={g.id}>
           <h2>{g.name}</h2>
           <div class="faq">

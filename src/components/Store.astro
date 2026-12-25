@@ -1,5 +1,5 @@
 ---
-/** Knop naar de winkel: de Apple-badge als er een link is, anders "Binnenkort". */
+/** Knop naar de winkel: de Apple-badge als er een link is, anders "Binnenkort" of "In ontwikkeling". */
 import type { Game } from '../data/games';
 import { asset, UI, type Lang } from '../lib/i18n';
 interface Props {
@@ -16,6 +16,6 @@ const t = UI[lang];
       <img src={asset(`badges/app-store-${lang}.svg`)} alt={`${t.badge}: ${game.name}`} width="150" height="50" />
     </a>
   ) : (
-    <p class="soon">{t.soon}</p>
+    <p class="soon">{game.status === 'dev' ? t.dev : t.soon}</p>
   )
 }

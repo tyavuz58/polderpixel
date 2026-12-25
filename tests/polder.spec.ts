@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
-interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; sailing: number; open: number; fields: number; drops: number; notes: number; calls: number }
+interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; sailing: number; open: number; fields: number; drops: number; notes: number; wrecked: number; waves: number; moat: number; turns: number; lit: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
 /** De tests tekenen de polder in software. Op een drukke computer is dat soms maar één beeld per paar tellen: wacht dus ruim. Gaat het snel, dan kost dit niets. */
 const SLOW = { timeout: 60_000 };
@@ -36,7 +36,7 @@ test('scrollen vliegt langs elke wereld', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'mist', 'studio'].entries()) {
+  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'mist', 'studio'].entries()) {
     await goTo(page, w);
     await expect.poll(async () => Math.abs((await state(page)).t - i - 1), SLOW).toBeLessThan(0.1);
   }
@@ -89,16 +89,44 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
 });
 
+/** Zonder vlucht erheen: de reis staat vast bij plek `n` en het spel loopt zelf de tijd door. Dat is ook op een trage computer snel klaar. */
+const stay = (page: Page, n: number) => (secs: number): Promise<void> =>
+  page.evaluate(([i, s]) => (window as unknown as { __polder: { go(n: number, secs: number): void } }).__polder.go(i, s), [n, secs] as const);
+
 test('bootjes varen en het veld bloeit', async ({ page }) => {
   await open(page);
-  // Zonder vlucht erheen: de reis staat vast bij het bollenveld en het spel loopt zelf de tijd door. Dat is ook op een trage computer snel klaar.
-  const run = (secs: number): Promise<void> => page.evaluate((s) => (window as unknown as { __polder: { go(n: number, secs: number): void } }).__polder.go(7, s), secs);
+  const run = stay(page, 7);
   await run(0);
   const before = await state(page);
   // Elke tik stuurt een bootje weg; waar het langs vaart, gaan de tulpen open.
   expect((await press(page, '.w-tulip-tide .toy')).sailing).toBeGreaterThan(before.sailing);
   await run(1.5);
   expect((await state(page)).open).toBeGreaterThan(before.open + 5);
+});
+
+test('sloopkogel, golf en vuurtoren doen wat je vraagt', async ({ page }) => {
+  await open(page);
+  // De kogel haalt de grijze toren neer.
+  const yard = stay(page, 8);
+  await yard(0);
+  const wrecked = (await state(page)).wrecked;
+  await press(page, '.w-smashstead .toy');
+  await yard(1);
+  expect((await state(page)).wrecked).toBeGreaterThan(wrecked);
+  // Een golf slaat op de dam, en de gracht erachter loopt vol.
+  const beach = stay(page, 9);
+  await beach(0);
+  const calm = await state(page);
+  expect((await press(page, '.w-shore-up .toy')).waves).toBe(calm.waves + 1);
+  await beach(1.5);
+  expect((await state(page)).moat).toBeGreaterThan(calm.moat);
+  // Het licht draait naar een schip dat de weg kwijt is.
+  const light = stay(page, 10);
+  await light(0);
+  const dark = await state(page);
+  expect((await press(page, '.w-galeglass .toy')).turns).toBe(dark.turns + 1);
+  await light(1);
+  expect((await state(page)).lit).toBeGreaterThan(0);
 });
 
 test('de dijk blijft staan als de molens schieten', async ({ page }) => {
@@ -115,7 +143,7 @@ test('de dijk blijft staan als de molens schieten', async ({ page }) => {
 
 test('paneel en speelknop passen in beeld', async ({ page }) => {
   await open(page);
-  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide']) {
+  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass']) {
     await goTo(page, w);
     for (const s of [`.w-${w} .panel`, `.w-${w} .toy`]) {
       const b = await page.locator(s).boundingBox();
@@ -142,8 +170,8 @@ test.describe('zonder JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('alles leesbaar, met een beeld per wereld', async ({ page }) => {
     await page.goto(SITE.base);
-    await expect(page.locator('.still img')).toHaveCount(10);
-    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
+    await expect(page.locator('.still img')).toHaveCount(13);
+    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
     await expect(page.locator('.toy').first()).toBeHidden();
   });
 });

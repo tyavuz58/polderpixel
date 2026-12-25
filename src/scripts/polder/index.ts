@@ -15,6 +15,10 @@ import {
   WebGLRenderer,
   type Group,
 } from 'three';
+import { bouwplaats } from './plekken/bouwplaats';
+import type { Plek } from './plekken/plek';
+import { strand } from './plekken/strand';
+import { vuurtoren } from './plekken/vuurtoren';
 import { sound } from './sound';
 import { Pool, Sparks, uniforms as U } from './voxels';
 import { buildWorld, cube, FIELD, SPOT } from './world';
@@ -44,6 +48,9 @@ const LOOK: Record<string, Look> = {
   fathomglow: { top: 0x2aa39c, mid: 0x0b4c5a, sun: 0xe6dcc0, amb: 0x86a8a8, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 1, fog: 0.0125, wave: 0.5 },
   bellfall: { top: 0x1d5a4c, mid: 0xf2cf8e, sun: 0xffdf9e, amb: 0x9c9a84, at: [-0.34, 0.2, -1], disc: 1.1, stars: 0, glow: 0.85, fog: 0.0068, wave: 0.8 },
   'tulip-tide': { top: 0x7fd3c8, mid: 0xfaf3c8, sun: 0xfff2c8, amb: 0xb6c7ae, at: [0.45, 0.5, -1], disc: 0.9, stars: 0, glow: 0.2, fog: 0.005, wave: 1 },
+  smashstead: { top: 0x6fc2f2, mid: 0xe9e2cf, sun: 0xc9bda6, amb: 0x9a9ca8, at: [-0.45, 0.42, -1], disc: 0.9, stars: 0, glow: 0.2, fog: 0.0045, wave: 1 },
+  'shore-up': { top: 0x3fa9d0, mid: 0xf6e8c2, sun: 0xc8bca0, amb: 0x9f9e9a, at: [0.4, 0.4, -1], disc: 1, stars: 0, glow: 0.15, fog: 0.0045, wave: 1 },
+  galeglass: { top: 0x060d16, mid: 0x0e2233, sun: 0x5d7f98, amb: 0x5a7288, at: [0, -0.3, -1], disc: 0, stars: 0.3, glow: 1, fog: 0.0105, wave: 1.7 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -68,6 +75,9 @@ const SHOTS: Shot[] = [
   { world: 'fathomglow', spot: SPOT.sea, pos: [4, 13, 48], look: [0, 9.5, 0], tall: [0, 0.4], wide: [0.32, 0.02], span: 46, pol: [-11, 0.4, 13] },
   { world: 'bellfall', spot: SPOT.belfry, pos: [-5, 20, 74], look: [0, 22.5, 0], tall: [0, 0.5], wide: [-0.3, 0], span: 60, pol: [10, 0.4, 13] },
   { world: 'tulip-tide', spot: SPOT.bulbs, pos: [3, 47, 52], look: [0, 0, 7], tall: [0, 0.62], wide: [0.37, 0.06], span: 56, pol: [12, 0.6, 31] },
+  { world: 'smashstead', spot: SPOT.yard, pos: [-4, 48, 45], look: [1, 6, 1], tall: [0, 0.5], wide: [-0.46, 0.02], span: 50, pol: [-6, 0.4, 9] },
+  { world: 'shore-up', spot: SPOT.beach, pos: [2, 50, 50], look: [0, 0, 5], tall: [0, 0.56], wide: [0.36, 0.05], span: 54, pol: [14, 0.6, 28] },
+  { world: 'galeglass', spot: SPOT.light, pos: [2, 54, 48], look: [0, 1, 2], tall: [0, 0.5], wide: [-0.34, 0.04], span: 56, pol: [3, 1.2, 33] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -494,6 +504,23 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     // Is het veld af, dan komt het volgende meteen.
     if (!launch() && party > 0) party = Math.min(party, 0.4);
   };
+  // De plekken die zichzelf bouwen en bewegen; het getal is hun plaats in de reis.
+  const kit = { root: world.root, scene, sparks };
+  const plekken: { world: string; n: number; plek: Plek }[] = [];
+  for (const [name, build, spot] of [['smashstead', bouwplaats, SPOT.yard], ['shore-up', strand, SPOT.beach], ['galeglass', vuurtoren, SPOT.light]] as const) {
+    const plek = build(kit, spot);
+    plek.step(0, 0);
+    plekken.push({ world: name, n: SHOTS.findIndex((s) => s.world === name), plek });
+    act[name] = (down, e) => {
+      if (!down) return;
+      if (!e) { plek.act(); return; }
+      ray.setFromCamera(new Vector2((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2), cam);
+      plek.act(ray.ray.intersectPlane(ground, new Vector3()) ?? undefined);
+    };
+    await breathe();
+  }
+  const MIST = SHOTS.findIndex((s) => s.world === 'mist');
+
   for (const [name, fn] of Object.entries(act)) {
     const s = document.querySelector<HTMLElement>(`[data-world="${name}"]`);
     if (!s) continue;
@@ -601,7 +628,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     blend(U.uAmb.value, L.amb, L.amb, 0);
     U.uGlow.value = L.glow;
     // In de mist blaast de wind het zicht een stukje open.
-    const inMist = clamp(1 - Math.abs(t - 8));
+    const inMist = clamp(1 - Math.abs(t - MIST));
     U.uFog.value = L.fog * (1 - inMist * clamp(gust) * 0.42);
     U.uWave.value = L.wave;
     U.uWind.value += (Math.min(1, gust) * dir - U.uWind.value) * (1 - Math.exp(-dt * 4));
@@ -690,6 +717,14 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     if (Math.abs(t - 6) < 0.95) chime(dt * slow);
     if (Math.abs(t - 7) < 0.95) bloom(dt * slow);
     heads.mesh.visible = Math.abs(t - 7) < 1.6;
+    for (const { world: name, n, plek } of plekken) {
+      const near = Math.abs(t - n) < 0.95;
+      if (near) plek.step(dt * slow, time);
+      plek.show(near);
+      // Een bliksemflits: de hele zee is even te zien.
+      const flash = name === 'galeglass' && near ? plek.state()['flash'] ?? 0 : 0;
+      if (flash > 0 && !calm) U.uAmb.value.addScalar(flash * flash * 0.55);
+    }
     rain.mesh.visible = Math.abs(t - 3) < 0.8;
 
     const g = Math.abs(U.uWind.value);
@@ -1062,7 +1097,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
           charge = day = dawnNow;
           for (let s = 0; s < secs * 30; s++) frame(1 / 30);
         },
-        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, drops: dropped, notes, sailing: boats.filter((b) => b.state > 1).length, open: tulips.filter((u) => u.on && u.c !== 'G').length, fields, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
+        state: () => ({ t, day, gust, towers: towers.length, bikeY: bike.y, held, slain, chain: chain.length, rescued, drops: dropped, notes, sailing: boats.filter((b) => b.state > 1).length, open: tulips.filter((u) => u.on && u.c !== 'G').length, fields, tris: renderer.info.render.triangles, calls: renderer.info.render.calls, ...Object.assign({}, ...plekken.map((x) => x.plek.state())), hop, slimesHit: slimes.filter((s) => s.hit > 0).length }),
       },
     });
   }

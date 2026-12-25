@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
 const base = SITE.base;
-const GAMES = ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide'];
+const GAMES = ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass'];
 const PAGES = ['', 'support/', 'press/', ...GAMES.map((g) => `games/${g}/`)];
 const ALL = [...PAGES, ...PAGES.map((p) => `nl/${p}`)];
 
@@ -70,6 +70,18 @@ test('elke link werkt, met de taalknop heen en terug', async ({ page, request })
   await expect(page).toHaveURL(new RegExp(`${base}nl/games/rocketbike/$`));
   await page.locator('.top a[hreflang="en"]').click();
   await expect(page).toHaveURL(new RegExp(`${base}games/rocketbike/$`));
+});
+
+test('een spel in ontwikkeling belooft niets', async ({ page }) => {
+  for (const g of ['smashstead', 'shore-up', 'galeglass'])
+    for (const [l, status] of [['', 'In development'], ['nl/', 'In ontwikkeling']] as const) {
+      await page.goto(`${base}${l}games/${g}/`);
+      await expect(page.locator('.actions .soon')).toHaveText(status);
+      await expect(page.locator('#main')).not.toContainText(/App Store|€|\$|20\d\d/);
+      await expect(page.locator('#main a[href*="apple.com"], #main a[href*="privacy"]')).toHaveCount(0);
+    }
+  await page.goto(`${base}support/`);
+  await expect(page.locator('#smashstead, #shore-up, #galeglass')).toHaveCount(0);
 });
 
 test('de twee adressen uit de App Store', async ({ page, request }) => {

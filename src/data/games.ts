@@ -5,6 +5,10 @@
  *   storeUrl: 'https://apps.apple.com/app/id0000000000',
  *
  * Overal waar nu "Binnenkort in de App Store" staat, komt dan de officiële Apple-badge.
+ *
+ * Een spel dat nog gemaakt wordt, heeft `status: 'dev'`: dan staat er "In ontwikkeling", zonder
+ * winkel, datum of beloftes. Gaat het naar de winkel, maak er dan 'soon' van en vul `storeUrl`,
+ * `privacyId` en `fair` in (dat laatste uit `store/appstore.md`).
  * De teksten komen uit `store/appstore.md` van elk spel. Verzin er niets bij.
  */
 import type { Lang } from '../lib/i18n';
@@ -21,15 +25,21 @@ export interface Shot {
   id: string;
   alt: T;
 }
-/** `soon` toont "Binnenkort in de App Store", `live` toont de badge. Live kan alleen met een link. */
-type Store = { status: 'soon'; storeUrl: string | null } | { status: 'live'; storeUrl: string };
+/** Wat vaststaat zodra een spel naar de winkel gaat. */
+interface Ready {
+  /** Anker in het privacybeleid. */
+  privacyId: string;
+  fair: { free: TL; buy: T; ads: T };
+}
+/** `dev` toont "In ontwikkeling", `soon` "Binnenkort in de App Store", `live` de badge. Live kan alleen met een link. */
+type Store = { status: 'dev' } | (Ready & { status: 'soon'; storeUrl: string | null }) | (Ready & { status: 'live'; storeUrl: string });
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide' | 'smashstead' | 'shore-up' | 'galeglass';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
-  /** Anker in het privacybeleid. */
-  privacyId: string;
+  /** Er is nog geen icoon van het spel zelf: dan staat er ook geen in de persmap. */
+  noIcon?: true;
   genre: T;
   schemaGenre: string;
   subtitle: T;
@@ -45,7 +55,6 @@ export type Game = Store & {
   upright?: { height: number };
   /** De reis door het spel: steden of kaarten, in volgorde. */
   route?: { title: T; stops: TL };
-  fair: { free: TL; buy: T; ads: T };
   faq: { q: T; a: T }[];
 };
 
@@ -719,6 +728,224 @@ export const GAMES: Game[] = [
         a: {
           en: 'Tap “Restore purchases”. You will find it in the shop and in Settings. The starter pack and No ads come back; Guldens and a bloom pass only exist on your device. Use the same Apple Account you bought it with.',
           nl: 'Tik op “Aankopen herstellen”. Dat staat in de winkel en in de instellingen. Het starterspakket en Zonder reclame komen terug; Guldens en een bloeipas staan alleen op je toestel. Gebruik hetzelfde Apple-account als waarmee je kocht.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'smashstead',
+    name: 'Smashstead',
+    status: 'dev',
+    demo: null,
+    genre: { en: 'Demolition and building', nl: 'Slopen en bouwen' },
+    schemaGenre: 'Puzzle',
+    subtitle: { en: 'Wreck gray, build it bright', nl: 'Sloop grijs, bouw iets moois' },
+    action: {
+      en: 'Swing a heavy wrecking ball, hit the weak spot and watch the whole building come down.',
+      nl: 'Zwaai een zware sloopkogel, raak de zwakke plek en zie het hele gebouw omlaag komen.',
+    },
+    description: {
+      en: 'A heavy ball, a long cable and a gray building that has to go. Bring it down, then build your own cheerful neighborhood on the same lot.',
+      nl: 'Een zware kogel, een lange kabel en een grijs gebouw dat weg mag. Haal het neer en bouw op dezelfde plek je eigen vrolijke wijk.',
+    },
+    theme: '#c8c5bd',
+    heroAlt: {
+      en: 'Gameplay: a wrecking ball swings from a yellow crane and a gray tower topples over, next to a house with a red roof.',
+      nl: 'Spelbeeld: een sloopkogel zwaait aan een gele kraan en een grijze toren valt om, naast een huis met een rood dak.',
+    },
+    clips: [
+      {
+        id: 'chimney',
+        title: { en: 'Hit the spot that holds it up', nl: 'Raak de plek die alles draagt' },
+        text: {
+          en: 'Swipe, let the ball swing and take out one column. Wood, brick, concrete, glass and steel each break in their own way. But mind the baker next door.',
+          nl: 'Veeg, laat de kogel zwaaien en tik één kolom weg. Hout, baksteen, beton, glas en staal breken elk op hun eigen manier. Maar pas op voor de bakker ernaast.',
+        },
+      },
+      {
+        id: 'town',
+        title: { en: 'Build it bright', nl: 'Bouw iets vrolijks' },
+        text: {
+          en: 'The rubble gives you Bricks. Put a house, a bakery, a park or a windmill on every empty lot, and pick the colors of the walls, the roof and the door.',
+          nl: 'Het puin levert Stenen op. Zet op elke lege kavel een huis, een bakkerij, een park of een molen, en kies zelf de kleuren van muur, dak en deur.',
+        },
+      },
+      {
+        id: 'then',
+        title: { en: 'Slide between then and now', nl: 'Schuif tussen toen en nu' },
+        text: {
+          en: 'On the left the gray ruins you started with, on the right what you made of them.',
+          nl: 'Links de grijze puinhopen waarmee je begon, rechts wat je ervan hebt gemaakt.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'tower', alt: { en: 'The wrecking ball has hit a tower, which leans over in a cloud of dust', nl: 'De sloopkogel heeft een toren geraakt, die scheef zakt in een stofwolk' } },
+      { id: 'district', alt: { en: 'A neighborhood from above, full of houses, shops and parks in bright colors', nl: 'Een wijk van boven, vol huizen, winkels en parkjes in vrolijke kleuren' } },
+      { id: 'fall', alt: { en: 'Two chimneys, and the ball hits the first one at its foot', nl: 'Twee schoorstenen, en de kogel raakt de eerste bij de voet' } },
+      { id: 'before', alt: { en: 'The same neighborhood then and now, with a slider in the middle', nl: 'Dezelfde wijk toen en nu, met een schuif in het midden' } },
+      { id: 'fair', alt: { en: 'An old Ferris wheel at the fairground has collapsed into a pile of planks', nl: 'Een oud reuzenrad op de kermis is ingestort tot een berg planken' } },
+    ],
+    faq: [
+      {
+        q: { en: 'What happens if I hit the neighbors?', nl: 'Wat gebeurt er als ik de buren raak?' },
+        a: {
+          en: 'Then it costs you a star. So look first at which way the building will fall.',
+          nl: 'Dan kost het je een ster. Kijk dus eerst welke kant het gebouw op valt.',
+        },
+      },
+      {
+        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        a: {
+          en: 'We do not know yet. We are still making Smashstead. When it is ready, you will read it here.',
+          nl: 'Dat weten we nog niet. We zijn Smashstead nog aan het maken. Is het af, dan lees je het hier.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'shore-up',
+    name: 'Shore Up',
+    status: 'dev',
+    demo: null,
+    noIcon: true,
+    genre: { en: 'Sand and water', nl: 'Zand en water' },
+    schemaGenre: 'Puzzle',
+    subtitle: { en: 'Keep your castle from the sea', nl: 'Houd de zee bij je kasteel weg' },
+    action: {
+      en: 'Swipe channels and dams in the sand and steer the water, while the tide comes in toward your castle.',
+      nl: 'Veeg geulen en dammen in het zand en stuur het water, terwijl de vloed op je kasteel afkomt.',
+    },
+    description: {
+      en: 'A sandcastle, a beach and a rising tide. Dig with your finger, pile up a dam and send the water where you want it. It really flows, so it takes every gap you leave.',
+      nl: 'Een zandkasteel, een strand en de vloed die opkomt. Graaf met je vinger, maak een dam en stuur het water waar jij het wilt. Het stroomt echt, dus het vindt elk gaatje.',
+    },
+    theme: '#ebd3a0',
+    heroAlt: {
+      en: 'Gameplay: a wave rolls up the beach, breaks on a dam of sand and fills the channel around the castle.',
+      nl: 'Spelbeeld: een golf rolt het strand op, breekt op een dam van zand en vult de geul rond het kasteel.',
+    },
+    clips: [
+      {
+        id: 'dig',
+        title: { en: 'Your finger is the spade', nl: 'Je vinger is de schep' },
+        text: {
+          en: 'Swipe a channel to the sea and the next wave runs in by itself. The sand you dig up stays on the beach: use it for your dam.',
+          nl: 'Veeg een geul naar zee en de volgende golf loopt er vanzelf in. Het zand dat je uitgraaft blijft op het strand: maak er je dam van.',
+        },
+      },
+      {
+        id: 'duck',
+        title: { en: 'Not every job is a dam', nl: 'Niet alles is een dam' },
+        text: {
+          en: 'Let a rubber duck float to the sea, bring water to a starfish on dry sand, or put a moat around your castle.',
+          nl: 'Laat een badeend naar zee drijven, breng water naar een zeester op het droge, of leg een gracht om je kasteel.',
+        },
+      },
+      {
+        id: 'castle',
+        title: { en: 'A castle that keeps growing', nl: 'Een kasteel dat blijft groeien' },
+        text: {
+          en: 'Every tide you hold back brings you shells. Use them for towers, walls and a gate for your own castle.',
+          nl: 'Elk getij dat je tegenhoudt levert schelpen op. Daarmee zet je torens, muren en een poort op je eigen kasteel.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'dam', alt: { en: 'The sea is in, but the dam holds and the castle is still dry', nl: 'De zee is op, maar de dam houdt en het kasteel staat nog droog' } },
+      { id: 'float', alt: { en: 'A rubber duck floats through a freshly dug channel toward the sea', nl: 'Een badeend drijft door een vers gegraven geul naar zee' } },
+      { id: 'pool', alt: { en: 'A starfish in a channel full of seawater, beside the castle', nl: 'Een zeester in een geul vol zeewater, naast het kasteel' } },
+      { id: 'ice', alt: { en: 'A beach of black sand in the evening, with ice floes in the water', nl: 'Een strand van zwart zand in de avond, met ijsschotsen in het water' } },
+      { id: 'beach', alt: { en: 'Your own beach with the castle, a crab and the beach hut', nl: 'Je eigen strand met het kasteel, een krab en het strandhuisje' } },
+    ],
+    faq: [
+      {
+        q: { en: 'Why does my dam slide away?', nl: 'Waarom zakt mijn dam weg?' },
+        a: {
+          en: 'Dry sand slides, wet sand holds. So build with the dark sand near the sea, and mend your dam between two waves.',
+          nl: 'Droog zand glijdt, nat zand houdt. Bouw dus met het donkere zand bij de zee, en herstel je dam tussen twee golven door.',
+        },
+      },
+      {
+        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        a: {
+          en: 'We do not know yet. We are still making Shore Up. When it is ready, you will read it here.',
+          nl: 'Dat weten we nog niet. We zijn Shore Up nog aan het maken. Is het af, dan lees je het hier.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'galeglass',
+    name: 'Galeglass',
+    status: 'dev',
+    demo: null,
+    noIcon: true,
+    genre: { en: 'Lighthouse in a storm', nl: 'Vuurtoren in de storm' },
+    schemaGenre: 'Strategy',
+    subtitle: { en: 'Keep the light on, bring them home', nl: 'Houd het licht aan, breng ze thuis' },
+    action: {
+      en: 'Point the light of your lighthouse at the ships and guide them past the rocks, in a storm that grows every hour.',
+      nl: 'Richt het licht van je vuurtoren op de schepen en loods ze langs de rotsen, in een storm die elk uur zwaarder wordt.',
+    },
+    description: {
+      en: 'Night, a storm and ships that have lost their way. Whoever catches your light knows the way to the harbor again. How long can you keep the light on?',
+      nl: 'Nacht, storm en schepen die de weg kwijt zijn. Wie jouw licht vangt, weet weer waar de haven is. Hoe lang houd jij het licht aan?',
+    },
+    theme: '#0b1b2b',
+    heroAlt: {
+      en: 'Gameplay: the beam of a lighthouse sweeps over a dark sea with ships and rocks, and turns from white to red and green.',
+      nl: 'Spelbeeld: het licht van een vuurtoren strijkt over een donkere zee met schepen en rotsen, en kleurt van wit naar rood en groen.',
+    },
+    clips: [
+      {
+        id: 'light',
+        title: { en: 'You steer the light', nl: 'Jij stuurt het licht' },
+        text: {
+          en: 'The lamp turns by itself until you put your finger on the sea. Then the light goes where you point, straight to the ship that needs you most.',
+          nl: 'De lamp draait vanzelf, tot jij je vinger op de zee legt. Dan gaat het licht waar jij wijst, naar het schip dat je het hardst nodig heeft.',
+        },
+      },
+      {
+        id: 'glass',
+        title: { en: 'Red is wait, green is go', nl: 'Rood is wachten, groen is gaan' },
+        text: {
+          en: 'Slide colored glass in front of the lamp. In red light a ship waits, in green light it sails at full speed. White shows the way.',
+          nl: 'Schuif gekleurd glas voor de lamp. In rood licht wacht een schip, in groen licht vaart het op volle kracht. Wit wijst de weg.',
+        },
+      },
+      {
+        id: 'storm',
+        title: { en: 'Every hour it blows harder', nl: 'Elk uur waait het harder' },
+        text: {
+          en: 'Ships that make it in bring Cargo. Use it to make your light wider, brighter and faster, before the next gust. And if a ship is lost, the crew is always saved.',
+          nl: 'Schepen die binnenkomen brengen Vracht. Daarmee maak je je licht breder, feller en sneller, voor de volgende vlaag. Vergaat er toch een schip, dan wordt de bemanning altijd gered.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'steer', alt: { en: 'The white beam of the lighthouse shows two ships the way between the rocks', nl: 'De witte lichtbundel van de vuurtoren wijst twee schepen de weg tussen de rotsen' } },
+      { id: 'wait', alt: { en: 'Red light on the sea: the ships in the beam wait', nl: 'Rood licht over zee: de schepen in de bundel wachten' } },
+      { id: 'go', alt: { en: 'Green light on the sea: the ships sail at full speed', nl: 'Groen licht over zee: de schepen varen op volle kracht' } },
+      { id: 'flash', alt: { en: 'Lightning lights up the whole sea, with ships close to the harbor', nl: 'Een bliksemflits verlicht de hele zee, met schepen vlak voor de haven' } },
+      { id: 'lens', alt: { en: 'The lamp room, where you put prisms in your own lens', nl: 'De lampkamer, waar je prisma’s in je eigen lens zet' } },
+    ],
+    faq: [
+      {
+        q: { en: 'Do I have to steer the light all the time?', nl: 'Moet ik het licht steeds zelf sturen?' },
+        a: {
+          en: 'No. When you let go, the lamp turns by itself and keeps showing the way in white. Red and green only work while you are steering.',
+          nl: 'Nee. Laat je los, dan draait de lamp vanzelf en wijst hij in het wit de weg. Rood en groen werken alleen terwijl jij stuurt.',
+        },
+      },
+      {
+        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        a: {
+          en: 'We do not know yet. We are still making Galeglass. When it is ready, you will read it here.',
+          nl: 'Dat weten we nog niet. We zijn Galeglass nog aan het maken. Is het af, dan lees je het hier.',
         },
       },
     ],

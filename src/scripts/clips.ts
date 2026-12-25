@@ -19,7 +19,9 @@ function sync(el: Element, s: State): void {
   const run = s.want && s.seen && !document.hidden;
   if (run) {
     if (!s.video.src) s.video.src = (portrait.matches && s.video.dataset['tall']) || (s.video.dataset['src'] ?? '');
-    s.video.play().catch(() => {
+    s.video.play().catch((e: unknown) => {
+      // Snel voorbij gescrold: wij stopten hem zelf, dus straks mag hij gewoon weer spelen.
+      if ((e as DOMException).name === 'AbortError') return;
       // Energiebesparing op een iPhone houdt video's tegen: dan blijft de knop staan.
       s.want = false;
       paint(el, s);

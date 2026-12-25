@@ -15,6 +15,12 @@ storeUrl: 'https://apps.apple.com/app/id0000000000',
 
 Zet dat op `main`. Na een paar minuten staat overal de App Store-knop in plaats van "Binnenkort in de App Store".
 
+## Een spel dat nog gemaakt wordt
+
+Met `status: 'dev'` staat er "In ontwikkeling": geen winkel, geen datum, geen hulp en geen link naar het privacybeleid.
+Gaat het spel naar de winkel, maak er dan `status: 'soon'` van en vul `storeUrl`, `privacyId` en `fair` in. TypeScript
+klaagt tot alles er staat. Zorg eerst dat het spel in het privacybeleid staat.
+
 ## Twee adressen die altijd moeten werken
 
 De App Store verwijst hierheen:

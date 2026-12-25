@@ -39,13 +39,18 @@ const FACE = {
   fathomglow: ['unbounded/files/unbounded', '#3DFFC5', '#03121C', 'radial-gradient(circle at 80% 0%,#1C8A88,#07323A 50%,#03121C)', '#E8FFF8'],
   'tulip-tide': ['baloo-2/files/baloo-2@800', '#0F6B5C', '#7A4B32', 'repeating-linear-gradient(105deg,#C5E6A6 0 90px,#B8DD98 90px 180px)', '#1F3A3A'],
   bellfall: ['rammetto-one/files/rammetto-one', '#FBF0DA', '#D9A441', 'radial-gradient(circle at 80% 0%,#2F6B5C,#12352E 55%,#0C2420)', '#F3D9A0'],
+  smashstead: ['big-shoulders-display/files/big-shoulders-display@900', '#1D2A44', '#1D2A44', 'linear-gradient(115deg,#C8C5BD 45%,#8FD3FF)', '#1D2A44'],
+  'shore-up': ['grandstander/files/grandstander@800', '#0E5A73', '#FDFBF4', 'linear-gradient(#F3E0B4,#EBD3A0 60%,#D9B983)', '#4A3B6B'],
+  galeglass: ['zilla-slab/files/zilla-slab@700', '#FFC857', '#B8893B', 'conic-gradient(from 96deg at -2% 60px,#5A4A2C,#1D2A30 26deg,#0B1B2B 32deg)', '#EAF4F4'],
   breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
 };
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const sans = b64('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2', 'font/woff2');
-for (const g of GAMES)
+// Eén of meer spelnamen achter het commando: dan alleen hun deelbeelden.
+const only = process.argv.slice(2);
+for (const g of GAMES.filter((x) => !only.length || only.includes(x.id)))
   for (const lang of ['en', 'nl']) {
     const [font, ink, edge, bg, sub] = FACE[g.id];
     // Achter een @ staat het gewicht van de letter (standaard 400).
@@ -57,13 +62,13 @@ for (const g of GAMES)
       h1{position:absolute;left:216px;top:46px;font:${weight} 78px/1 T;color:${ink};white-space:nowrap}
       p{position:absolute;left:218px;top:134px;font:600 32px/1.2 S;color:${sub}}
       .s{position:absolute;left:56px;top:212px;width:1088px;border:6px solid ${g.id === 'snackbar-tycoon' ? ink : edge};border-radius:${g.id === 'rocketbike' ? 0 : 16}px}</style>
-      <img class="i" src="${b64(`${P}${g.id}-icon.png`, 'image/png')}"><h1>${g.name}</h1><p>${g.subtitle[lang]}</p>
+      ${g.noIcon ? '<style>h1,p{left:58px}</style>' : `<img class="i" src="${b64(`${P}${g.id}-icon.png`, 'image/png')}">`}<h1>${g.name}</h1><p>${g.subtitle[lang]}</p>
       <img class="s" src="${b64(`public/media/${g.id}/${g.upright ? 'hero' : g.shots[0].id}-${lang}.webp`, 'image/webp')}">`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `/tmp/og.png` });
     await sharp('/tmp/og.png').png({ palette: true, quality: 90 }).toFile(`public/og/${g.id}-${lang}.png`);
   }
-for (const [lang, a, b] of [['en', 'SMALL GAMES.', 'BIG WIND.'], ['nl', 'KLEINE SPELLEN.', 'GROTE WIND.']]) {
+for (const [lang, a, b] of only.length ? [] : [['en', 'SMALL GAMES.', 'BIG WIND.'], ['nl', 'KLEINE SPELLEN.', 'GROTE WIND.']]) {
   const still = existsSync('public/worlds/night-wide.webp') ? `url(${b64('public/worlds/night-wide.webp', 'image/webp')})` : 'none';
   const line = (t, y) => {
     let x = 0;

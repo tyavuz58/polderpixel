@@ -3,7 +3,7 @@ import PixelText from '../components/PixelText.astro';
 import { GAMES } from '../data/games';
 import { STUDIO } from '../data/studio';
 import Base from '../layouts/Base.astro';
-import { asset, link, type Lang } from '../lib/i18n';
+import { asset, link, UI, type Lang } from '../lib/i18n';
 interface Props {
   lang: Lang;
 }
@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const x = {
   en: {
     title: 'Press kit',
-    description: 'Logos, icons, screenshots, videos and short texts about PolderPixelStudio, Rocketbike, Snackbar Tycoon, Polder Guard, Breaklight, Fathomglow, Bellfall and Tulip Tide.',
+    description: 'Logos, icons, screenshots, videos and short texts about PolderPixelStudio and our games, from Rocketbike and Tulip Tide to Smashstead, Shore Up and Galeglass.',
     h1: 'Press kit',
     lead: 'Writing about our games? Take what you need. You may use these files in articles, videos and streams about our games.',
     about: 'PolderPixelStudio is a small game studio from the Netherlands. It makes small games for iPhone and iPad.',
@@ -28,7 +28,7 @@ const x = {
   },
   nl: {
     title: 'Persmap',
-    description: 'Logo’s, iconen, schermfoto’s, video’s en korte teksten over PolderPixelStudio, Rocketbike, Snackbar Tycoon, Polder Guard, Breaklight, Fathomglow, Bellfall en Tulip Tide.',
+    description: 'Logo’s, iconen, schermfoto’s, video’s en korte teksten over PolderPixelStudio en onze spellen, van Rocketbike en Tulip Tide tot Smashstead, Shore Up en Galeglass.',
     h1: 'Persmap',
     lead: 'Schrijf je over onze spellen? Pak wat je nodig hebt. Je mag deze bestanden gebruiken in artikelen, video’s en streams over onze spellen.',
     about: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. De studio maakt kleine spellen voor iPhone en iPad.',
@@ -75,11 +75,11 @@ const logos = [
     </div>
     {
       GAMES.map((g) => (
-        <section class={`press-game g-${g.id}`} id={g.id}>
-          <img class="icon" src={asset(`press/${g.id}-icon-256.webp`)} alt={`${g.name}`} width="128" height="128" loading="lazy" />
+        <section class:list={['press-game', `g-${g.id}`, g.noIcon && 'no-icon']} id={g.id}>
+          {!g.noIcon && <img class="icon" src={asset(`press/${g.id}-icon-256.webp`)} alt={`${g.name}`} width="128" height="128" loading="lazy" />}
           <div>
             <h2>{g.name}</h2>
-            <p style="margin-top:8px;font-weight:600">{g.genre[lang]}</p>
+            <p style="margin-top:8px;font-weight:600">{g.genre[lang]}{g.status === 'dev' && ` · ${UI[lang].dev}`}</p>
             <p style="margin-top:8px;max-width:60ch">{g.description[lang]}</p>
           </div>
           <div class:list={['press-shots', g.upright && 'is-upright']}>
@@ -90,7 +90,7 @@ const logos = [
             ))}
           </div>
           <p class="dl">
-            <a href={asset(`press/${g.id}-icon.png`)} download>{x.icon}</a>
+            {!g.noIcon && <a href={asset(`press/${g.id}-icon.png`)} download>{x.icon}</a>}
             <a href={asset(`media/${g.id}/hero-${lang}.mp4`)} download>{x.video} (MP4)</a>
             <a href={link(lang, `games/${g.id}/`)}>{x.page}</a>
           </p>
