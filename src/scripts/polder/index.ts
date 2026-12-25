@@ -16,6 +16,7 @@ import {
   type Group,
 } from 'three';
 import { bouwplaats } from './plekken/bouwplaats';
+import { grachtenpand } from './plekken/grachtenpand';
 import type { Plek } from './plekken/plek';
 import { strand } from './plekken/strand';
 import { vuurtoren } from './plekken/vuurtoren';
@@ -51,6 +52,7 @@ const LOOK: Record<string, Look> = {
   smashstead: { top: 0x6fc2f2, mid: 0xe9e2cf, sun: 0xc9bda6, amb: 0x9a9ca8, at: [-0.45, 0.42, -1], disc: 0.9, stars: 0, glow: 0.2, fog: 0.0045, wave: 1 },
   'shore-up': { top: 0x3fa9d0, mid: 0xf6e8c2, sun: 0xc8bca0, amb: 0x9f9e9a, at: [0.4, 0.4, -1], disc: 1, stars: 0, glow: 0.15, fog: 0.0045, wave: 1 },
   galeglass: { top: 0x060d16, mid: 0x0e2233, sun: 0x5d7f98, amb: 0x5a7288, at: [0, -0.3, -1], disc: 0, stars: 0.3, glow: 1, fog: 0.0105, wave: 1.7 },
+  'delft-slide': { top: 0x7cb9e6, mid: 0xf3e9d6, sun: 0xb09c7c, amb: 0x8e93a2, at: [-0.4, 0.45, 1], disc: 0, stars: 0, glow: 0.25, fog: 0.0055, wave: 0.8 },
   mist: { top: 0xc3cbd2, mid: 0xdde0de, sun: 0x9aa3a6, amb: 0xb4bcc0, at: [0, -0.3, -1], disc: 0, stars: 0, glow: 0.8, fog: 0.021, wave: 0.4 },
   studio: { top: 0x63b7e6, mid: 0xdff1f0, sun: 0xfff0cc, amb: 0xa9b6c6, at: [0.5, 0.42, -1], disc: 1, stars: 0, glow: 0, fog: 0.0045, wave: 1 },
 };
@@ -78,6 +80,7 @@ const SHOTS: Shot[] = [
   { world: 'smashstead', spot: SPOT.yard, pos: [-4, 48, 45], look: [1, 6, 1], tall: [0, 0.5], wide: [-0.46, 0.02], span: 50, pol: [-6, 0.4, 9] },
   { world: 'shore-up', spot: SPOT.beach, pos: [2, 50, 50], look: [0, 0, 5], tall: [0, 0.56], wide: [0.36, 0.05], span: 54, pol: [14, 0.6, 28] },
   { world: 'galeglass', spot: SPOT.light, pos: [2, 54, 48], look: [0, 1, 2], tall: [0, 0.5], wide: [-0.34, 0.04], span: 56, pol: [3, 1.2, 33] },
+  { world: 'delft-slide', spot: SPOT.house, pos: [2, 56, 47], look: [0, 1, 2], tall: [0, 0.5], wide: [0.36, 0.05], span: 50, pol: [-19, 0.4, 27] },
   { world: 'mist', spot: SPOT.mist, pos: [0, 10, 44], look: [0, 10, -10], tall: [0, -0.36], wide: [0.12, -0.36], span: 50, pol: [6, 0.6, 8] },
   { world: 'studio', spot: SPOT.mill, pos: [-16, 11, 47], look: [0, 11, 0], tall: [0, -0.46], wide: [0.44, -0.12], span: 42, pol: [-2, 0.5, 14] },
 ];
@@ -507,7 +510,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
   // De plekken die zichzelf bouwen en bewegen; het getal is hun plaats in de reis.
   const kit = { root: world.root, scene, sparks };
   const plekken: { world: string; n: number; plek: Plek }[] = [];
-  for (const [name, build, spot] of [['smashstead', bouwplaats, SPOT.yard], ['shore-up', strand, SPOT.beach], ['galeglass', vuurtoren, SPOT.light]] as const) {
+  for (const [name, build, spot] of [['smashstead', bouwplaats, SPOT.yard], ['shore-up', strand, SPOT.beach], ['galeglass', vuurtoren, SPOT.light], ['delft-slide', grachtenpand, SPOT.house]] as const) {
     const plek = build(kit, spot);
     plek.step(0, 0);
     plekken.push({ world: name, n: SHOTS.findIndex((s) => s.world === name), plek });
@@ -694,6 +697,9 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     for (const c of world.clouds) {
       c.position.x += dt * slow * (1.2 + Math.abs(U.uWind.value) * 14);
       if (c.position.x > 330) c.position.x = -170;
+      // Hangt de camera op wolkenhoogte, dan lost een wolk die ervoor zou drijven op.
+      const free = clamp((Math.hypot(c.position.x - cam.position.x, c.position.z - cam.position.z) - 45) / 30);
+      c.scale.setScalar(Math.max(0.001, mix(1, free, clamp((cam.position.y - 24) / 12))));
     }
 
     // Pol reist mee, met een boogje van plek naar plek.

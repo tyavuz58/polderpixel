@@ -34,7 +34,7 @@ interface Ready {
 /** `dev` toont "In ontwikkeling", `soon` "Binnenkort in de App Store", `live` de badge. Live kan alleen met een link. */
 type Store = { status: 'dev' } | (Ready & { status: 'soon'; storeUrl: string | null }) | (Ready & { status: 'live'; storeUrl: string });
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide' | 'smashstead' | 'shore-up' | 'galeglass';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide' | 'smashstead' | 'shore-up' | 'galeglass' | 'delft-slide';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -950,15 +950,80 @@ export const GAMES: Game[] = [
       },
     ],
   },
-];
-
-/** Spellen in de maak: alleen een naam en één zin. Zijn ze bijna klaar, dan krijgen ze hierboven een eigen plek. */
-export const UPCOMING: { name: string; text: T }[] = [
   {
+    id: 'delft-slide',
     name: 'Delft Slide',
-    text: {
-      en: 'A sliding puzzle. Slide every tile across the wooden floor and out through the door in its own colour.',
-      nl: 'Een schuifpuzzel. Schuif elke tegel over de houten vloer, door de deur in zijn eigen kleur.',
+    status: 'dev',
+    demo: null,
+    noIcon: true,
+    genre: { en: 'Sliding puzzle', nl: 'Schuifpuzzel' },
+    schemaGenre: 'Puzzle',
+    subtitle: { en: 'Slide the tiles, fix up the house', nl: 'Schuif de tegels, knap het huis op' },
+    action: {
+      en: 'Slide every piece out through the door in its own color, and use your stars to fix up an old canal house.',
+      nl: 'Schuif elk stuk door de deur in zijn eigen kleur, en knap met je sterren een oud grachtenpand op.',
     },
+    description: {
+      en: 'A wooden floor full of painted tiles, and a door for every color. Clear the board, win a star and use it to do up a worn-out canal house, room by room.',
+      nl: 'Een houten vloer vol beschilderde tegels, en voor elke kleur een deur. Maak het bord leeg, win een ster en knap daarmee een versleten grachtenpand op, kamer voor kamer.',
+    },
+    theme: '#f7f1e6',
+    heroAlt: {
+      en: 'Gameplay: pieces made of painted tiles slide across a board on a wooden floor and leave through doors in their own color.',
+      nl: 'Spelbeeld: stukken van beschilderde tegels schuiven over een bord op een houten vloer en gaan door deuren in hun eigen kleur naar buiten.',
+    },
+    clips: [
+      {
+        id: 'door',
+        title: { en: 'Every color has its own door', nl: 'Elke kleur heeft een eigen deur' },
+        text: {
+          en: 'Tulips go out through the red door, ships through the teal one. If something is in the way, slide it aside first. Clear pieces one right after the other and you get a combo.',
+          nl: 'Tulpen gaan door de rode deur, schepen door de blauwgroene. Ligt er iets in de weg, schuif dat dan eerst opzij. Snel achter elkaar geeft een combo.',
+        },
+      },
+      {
+        id: 'key',
+        title: { en: 'First the key, then the lock', nl: 'Eerst de sleutel, dan het slot' },
+        text: {
+          en: 'Some pieces are locked until the key has left the board. Others are frozen, or only move the way their arrow points.',
+          nl: 'Sommige stukken zitten op slot tot de sleutel naar buiten is. Andere zitten vast in het ijs, of kunnen alleen de kant van hun pijl op.',
+        },
+      },
+      {
+        id: 'house',
+        title: { en: 'From ruin to canal house', nl: 'Van bouwval tot grachtenpand' },
+        text: {
+          en: 'Hanna has inherited her aunt’s old house. With the stars you win, you open the shutters, light the fire and put the sofa back by the window.',
+          nl: 'Hanna erfde het oude huis van haar tante. Met de sterren die je wint, gaan de luiken open, brandt de haard weer en komt de bank bij het raam.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'board', alt: { en: 'A full board: pieces with tulips, windmills and birds, and a colored door on every side', nl: 'Een vol bord: stukken met tulpen, molens en vogels, en aan elke kant een gekleurde deur' } },
+      { id: 'room', alt: { en: 'The living room on the canal, with a fire, a sofa and Hanna, Sem and the dog', nl: 'De woonkamer aan de gracht, met een haard, een bank en Hanna, Sem en de hond' } },
+      { id: 'ice', alt: { en: 'Two pieces are stuck in the ice; a number shows how many pieces have to go first', nl: 'Twee stukken zitten vast in het ijs; een getal zegt hoeveel stukken er eerst weg moeten' } },
+      { id: 'front', alt: { en: 'The front of the canal house with new windows, flower boxes and a blue door', nl: 'De gevel van het grachtenpand met nieuwe ramen, bloembakken en een blauwe deur' } },
+      { id: 'lock', alt: { en: 'A hard level with a key, locked pieces and doors that are still closed', nl: 'Een lastig level met een sleutel, stukken op slot en deuren die nog dicht zijn' } },
+    ],
+    faq: [
+      {
+        q: { en: 'Is there a time limit?', nl: 'Speel je tegen de klok?' },
+        a: {
+          en: 'Yes, every level has an hourglass. It only starts at your first move, so take a good look first. A piece you slide aside can always go back.',
+          nl: 'Ja, elk level heeft een zandloper. Die gaat pas lopen bij je eerste zet, dus kijk eerst rustig rond. Een stuk dat je opzij schuift, kan ook altijd weer terug.',
+        },
+      },
+      {
+        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        a: {
+          en: 'We do not know yet. We are still making Delft Slide. When it is ready, you will read it here.',
+          nl: 'Dat weten we nog niet. We zijn Delft Slide nog aan het maken. Is het af, dan lees je het hier.',
+        },
+      },
+    ],
   },
 ];
+
+/** Spellen in de maak zonder eigen pagina: alleen een naam en één zin, in de mist. Leeg mag ook. */
+export const UPCOMING: { name: string; text: T }[] = [];

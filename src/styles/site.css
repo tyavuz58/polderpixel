@@ -59,6 +59,12 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Fraunces';
+  src: url('@fontsource/fraunces/files/fraunces-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
 
 :root {
   --night: #0d0f1a;
@@ -300,6 +306,15 @@ main:focus { outline: none; }
   --panel-ink: #eaf4f4;
   --lift: #ffc857;
 }
+.g-delft-slide {
+  --face: 'Fraunces', var(--sans);
+  --btn-w: 700;
+  --btn: #1f3f8f;
+  --btn-ink: #fffbf3;
+  --panel: #fffbf3;
+  --panel-ink: #1b2233;
+  --lift: #1f3f8f;
+}
 .panel { background: var(--panel); color: var(--panel-ink); }
 .g-rocketbike .panel, .panel.g-rocketbike {
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
@@ -358,6 +373,12 @@ main:focus { outline: none; }
 .panel.g-galeglass { overflow: hidden; }
 .g-galeglass .btn { border-radius: 10px; font-size: 18px; }
 .w-game .g-galeglass h2 { font-weight: 700; font-size: clamp(32px, 9vw, 42px); color: #ffc857; }
+/* Een kaart met een dubbele bies, zoals in het spel. De naam is gewone inkt: geen Delfts blauw logo. */
+.g-delft-slide .panel, .panel.g-delft-slide { border: 3px solid #1f3f8f; border-radius: 18px; box-shadow: 0 6px 0 #142a63; }
+.panel.g-delft-slide { overflow: hidden; }
+.g-delft-slide .btn { border-radius: 14px; box-shadow: 0 4px 0 #142a63; font-size: 18px; }
+.g-delft-slide .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #142a63; }
+.w-game .g-delft-slide h2 { font-weight: 700; font-size: clamp(32px, 9vw, 42px); }
 
 /* ---------- home: de polder ---------- */
 .home { background: var(--night); }
@@ -662,6 +683,30 @@ main:focus { outline: none; }
 .g-galeglass :is(.sec, .fair) h2 { font-weight: 700 !important; }
 .g-galeglass .faq details { border-color: #b8893b; }
 
+/* Delft Slide: een lichte muur, onderaan een rij tegels op een houten vloer. Elk filmpje is een bord met een deur in zijn eigen kleur. */
+.game.g-delft-slide { --sky: linear-gradient(#f7f1e6, #f3e9d6); --sky-ink: #1b2233; }
+.g-delft-slide { --pol: #1b2233; --eyes: #fffbf3; --word-b: #7a4d00; }
+.g-delft-slide .foot { --pol: var(--paper); --eyes: var(--ink); --word-b: var(--yellow); }
+.g-delft-slide .g-head h1 { font-weight: 700; font-size: clamp(50px, 14vw, 124px); letter-spacing: -0.02em; }
+.game.g-delft-slide .clip {
+  --door: #a9322a;
+  border: 12px solid transparent;
+  border-radius: 20px;
+  background: linear-gradient(var(--door), var(--door)) 0 50% / 12px 34% no-repeat border-box, linear-gradient(var(--door), var(--door)) 100% 50% / 12px 34% no-repeat border-box, #fffbf3 border-box;
+  box-shadow: 0 0 0 3px #1f3f8f, 0 10px 0 3px #142a63;
+}
+.game.g-delft-slide .g-hero .clip { margin-top: 34px; }
+.g-delft-slide .feats { gap: clamp(64px, 8vw, 100px); }
+.game.g-delft-slide .feat:nth-child(1) .clip { --door: #3aa6ae; }
+.game.g-delft-slide .feat:nth-child(2) .clip { --door: #47a464; }
+.game.g-delft-slide .feat:nth-child(3) .clip { --door: #93407a; }
+.g-delft-slide .feat h2 { font-weight: 700; }
+@media (max-width: 899px) { .g-delft-slide .feat > div:last-child { margin-top: 20px; } }
+.g-delft-slide .strip.is-upright img { border-color: #fffbf3; border-radius: 28px; outline-color: #1f3f8f; }
+.g-delft-slide :is(.sec, .fair) h2 { font-weight: 700 !important; }
+.g-delft-slide .faq details { border-color: #8fa9dd; }
+.g-delft-slide main { padding-bottom: 210px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170'%3E%3Cpath fill='%23b9b1a3' d='M0 0h240v80H0z'/%3E%3Cg fill='%23fffbf3'%3E%3Cpath d='M1 1h78v78H1zM81 1h78v78H81zM161 1h78v78h-78z'/%3E%3C/g%3E%3Cg fill='%233561b8'%3E%3Cpath d='M37 40h6v26h-6zM26 20l8 8 6-11 6 11 8-8v16q0 12-14 12T26 36z'/%3E%3Cpath d='M98 52h44l-8 12h-28zM118 16h4v34h-4zM125 20l16 26h-16zM114 26v20h-13z'/%3E%3Cpath d='M195 40h10l5 28h-20zM181 13l19 19 19-19 5 5-19 19 19 19-5 5-19-19-19 19-5-5 19-19-19-19z'/%3E%3C/g%3E%3Cpath fill='%23b98a5c' d='M0 80h240v90H0z'/%3E%3Cpath fill='%23142a63' d='M0 80h240v6H0z'/%3E%3Cpath stroke='%238f6440' stroke-width='2' d='M0 114h240M0 142h240M70 86v28M190 114v28M110 142v28'/%3E%3C/svg%3E") 0 100% / 240px 170px repeat-x; }
+
 /* Schermfoto's van een telefoon rechtop, om en om iets lager. */
 .strip.is-upright li { width: min(62vw, 290px); }
 .strip.is-upright img { border: 4px solid #0d0717; border-radius: 22px; outline: 3px solid #5b2bd6; }
@@ -763,8 +808,8 @@ main:focus { outline: none; }
   .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass) .dock { margin-right: 28px; }
   .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass) .dock .toy { left: auto; right: calc(100% + 14px); }
-  .w-game :is(.g-tulip-tide, .g-smashstead, .g-shore-up, .g-galeglass) h2 { font-size: 30px; }
-  :is(.w-tulip-tide, .w-smashstead, .w-shore-up, .w-galeglass) .clip { height: 20svh; }
+  .w-game :is(.g-tulip-tide, .g-smashstead, .g-shore-up, .g-galeglass, .g-delft-slide) h2 { font-size: 30px; }
+  :is(.w-tulip-tide, .w-smashstead, .w-shore-up, .w-galeglass, .w-delft-slide) .clip { height: 20svh; }
   .w-night .lead { margin-top: 12px; font-size: 17px; }
   .gl .w-night .toy { margin-top: 12px; }
 }

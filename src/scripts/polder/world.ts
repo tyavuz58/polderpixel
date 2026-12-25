@@ -1,4 +1,4 @@
-/** Het landschap: één polder met twaalf plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
+/** Het landschap: één polder met dertien plekken. Alles is hier zelf gebouwd, blokje voor blokje. */
 import { Group, type Mesh } from 'three';
 import { pixelWord } from '../../lib/pixels';
 import { Vox } from './voxels';
@@ -15,6 +15,7 @@ export const SPOT = {
   yard: [20, 0, 110],
   beach: [-70, 0, 196],
   light: [-228, 0, 40],
+  house: [150, 0, 140],
   mist: [-50, 0, -105],
 } as const;
 /** Grond die een plek zelf legt: x van, x tot, z van, z tot. */
@@ -30,6 +31,7 @@ const LAND: Record<keyof typeof SPOT, [number, number, number, number]> = {
   yard: [-40, 40, -34, 44],
   beach: [-40, 40, -44, 44],
   light: [-44, 44, -46, 40],
+  house: [-40, 40, -34, 44],
   mist: [-34, 34, -30, 46],
 };
 

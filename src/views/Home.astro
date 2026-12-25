@@ -16,30 +16,30 @@ const x = {
   en: {
     title: 'PolderPixelStudio: small games, big wind',
     description:
-      'A small game studio from the Netherlands. Small games for iPhone and iPad, from Rocketbike and Tulip Tide to Smashstead, Shore Up and Galeglass.',
+      'A small game studio from the Netherlands. Small games for iPhone and iPad, from Rocketbike and Tulip Tide to Smashstead, Galeglass and Delft Slide.',
     h1: 'Small games. Big wind.',
     lead: 'We make games you understand in one second and still want to play an hour later.',
     mistTitle: 'In the workshop',
-    mist: 'More games are taking shape in the fog. This one is on its way.',
+    mist: 'There is always something taking shape in the fog. What will it be? You will see it here first.',
     studioTitle: 'Hello from the polder',
     studio: 'PolderPixelStudio is a small game studio from the Netherlands. A question, a bug or an idea? We would love to hear it.',
     support: 'Help and contact',
     sound: 'Sound',
-    toys: { night: 'Make some wind', rocketbike: 'Hold to fly', 'snackbar-tycoon': 'Toss the fries', 'polder-guard': 'Build a windmill', breaklight: 'Thunderstrike', fathomglow: 'Charm them along', bellfall: 'Drop a marble', 'tulip-tide': 'Send a boat', smashstead: 'Swing the ball', 'shore-up': 'Send a wave', galeglass: 'Turn the light' },
+    toys: { night: 'Make some wind', rocketbike: 'Hold to fly', 'snackbar-tycoon': 'Toss the fries', 'polder-guard': 'Build a windmill', breaklight: 'Thunderstrike', fathomglow: 'Charm them along', bellfall: 'Drop a marble', 'tulip-tide': 'Send a boat', smashstead: 'Swing the ball', 'shore-up': 'Send a wave', galeglass: 'Turn the light', 'delft-slide': 'Slide a piece' },
   },
   nl: {
     title: 'PolderPixelStudio: kleine spellen, grote wind',
     description:
-      'Een kleine spellenstudio uit Nederland. Kleine spellen voor iPhone en iPad, van Rocketbike en Tulip Tide tot Smashstead, Shore Up en Galeglass.',
+      'Een kleine spellenstudio uit Nederland. Kleine spellen voor iPhone en iPad, van Rocketbike en Tulip Tide tot Smashstead, Galeglass en Delft Slide.',
     h1: 'Kleine spellen. Grote wind.',
     lead: 'We maken spellen die je in één seconde snapt en na een uur nog steeds wilt spelen.',
     mistTitle: 'In de werkplaats',
-    mist: 'In de mist staan nieuwe spellen in de steigers. Dit spel komt eraan.',
+    mist: 'In de mist staat altijd wel iets in de steigers. Wat het wordt? Dat zie je hier als eerste.',
     studioTitle: 'Groeten uit de polder',
     studio: 'PolderPixelStudio is een kleine spellenstudio uit Nederland. Een vraag, een fout of een idee? We horen het graag.',
     support: 'Hulp en contact',
     sound: 'Geluid',
-    toys: { night: 'Maak wind', rocketbike: 'Houd vast en vlieg', 'snackbar-tycoon': 'Schud de friet', 'polder-guard': 'Bouw een molen', breaklight: 'Donderslag', fathomglow: 'Lok ze mee', bellfall: 'Laat een knikker vallen', 'tulip-tide': 'Stuur een bootje', smashstead: 'Zwaai de kogel', 'shore-up': 'Stuur een golf', galeglass: 'Draai het licht' },
+    toys: { night: 'Maak wind', rocketbike: 'Houd vast en vlieg', 'snackbar-tycoon': 'Schud de friet', 'polder-guard': 'Bouw een molen', breaklight: 'Donderslag', fathomglow: 'Lok ze mee', bellfall: 'Laat een knikker vallen', 'tulip-tide': 'Stuur een bootje', smashstead: 'Zwaai de kogel', 'shore-up': 'Stuur een golf', galeglass: 'Draai het licht', 'delft-slide': 'Schuif een stuk' },
   },
 }[lang];
 const jsonLd = {
@@ -92,9 +92,7 @@ const jsonLd = {
     <div class="text">
       <PixelText text={x.mistTitle} />
       <p>{x.mist}</p>
-      <ul class="bench">
-        {UPCOMING.map((u) => <li><h3>{u.name}</h3><p>{u.text[lang]}</p></li>)}
-      </ul>
+      {UPCOMING.length > 0 && <ul class="bench">{UPCOMING.map((u) => <li><h3>{u.name}</h3><p>{u.text[lang]}</p></li>)}</ul>}
     </div>
   </section>
   <section class="world w-studio" data-world="studio">

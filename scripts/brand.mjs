@@ -42,6 +42,7 @@ const FACE = {
   smashstead: ['big-shoulders-display/files/big-shoulders-display@900', '#1D2A44', '#1D2A44', 'linear-gradient(115deg,#C8C5BD 45%,#8FD3FF)', '#1D2A44'],
   'shore-up': ['grandstander/files/grandstander@800', '#0E5A73', '#FDFBF4', 'linear-gradient(#F3E0B4,#EBD3A0 60%,#D9B983)', '#4A3B6B'],
   galeglass: ['zilla-slab/files/zilla-slab@700', '#FFC857', '#B8893B', 'conic-gradient(from 96deg at -2% 60px,#5A4A2C,#1D2A30 26deg,#0B1B2B 32deg)', '#EAF4F4'],
+  'delft-slide': ['fraunces/files/fraunces@700', '#1B2233', '#1F3F8F', 'linear-gradient(#F7F1E6 62%,#B98A5C 62%,#AE8052)', '#1B2233'],
   breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
 };
