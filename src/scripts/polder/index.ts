@@ -68,6 +68,8 @@ interface Shot {
   span: number;
   pol: V3;
 }
+/** Op deze plekken fluit er af en toe een vogel, als het geluid aanstaat. */
+const BIRDS = new Set(['polder-guard', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'delft-slide', 'studio']);
 const SHOTS: Shot[] = [
   { world: 'night', spot: SPOT.mill, pos: [6, 9, 48], look: [0, 13, 0], tall: [0, -0.42], wide: [0.46, -0.2], span: 36, pol: [0, 16, 11] },
   { world: 'rocketbike', spot: SPOT.canal, pos: [4, 9, 37], look: [0, 6.5, 0], tall: [0, 0.36], wide: [0.3, 0.04], span: 40, pol: [16, 0.4, 11] },
@@ -742,7 +744,7 @@ export async function startPolder(canvas: HTMLCanvasElement, opts: { calm: boole
     });
     streaks.flush();
     sparks.step(dt);
-    sound.air(clamp(g + (Math.abs(t - 3) < 0.6 ? 0.35 : 0)), held ? 1 : 0);
+    sound.air(clamp(g + (Math.abs(t - 3) < 0.6 ? 0.35 : 0)), held ? 1 : 0, BIRDS.has(SHOTS[Math.round(t)]?.world ?? ''));
     renderer.clear();
     renderer.render(scene, cam);
   };

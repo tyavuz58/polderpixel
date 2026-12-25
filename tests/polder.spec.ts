@@ -93,6 +93,32 @@ test('elk stuk speelgoed werkt, ook met het toetsenbord', async ({ page }) => {
 const stay = (page: Page, n: number) => (secs: number): Promise<void> =>
   page.evaluate(([i, s]) => (window as unknown as { __polder: { go(n: number, secs: number): void } }).__polder.go(i, s), [n, secs] as const);
 
+test('de geluidsknop is bovenaan te tikken en echt te horen', async ({ page }) => {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect as (this: AudioNode, d: AudioNode) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, d: AudioNode) {
+      if (d instanceof AudioDestinationNode) {
+        const a = new AnalyserNode(this.context, { fftSize: 32768 });
+        connect.call(this, a);
+        Object.assign(window, { __ear: a });
+      }
+      return connect.call(this, d);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await open(page);
+  await page.evaluate(() => scrollTo(0, 0));
+  // Een echte tik: die mislukt als er iets over de knop ligt.
+  await page.locator('.sound').click();
+  // Een tiende van het maximum is goed te horen; alleen wind was eerder 0,005.
+  const peak = (): Promise<number> => page.evaluate(() => {
+    const a = (window as unknown as { __ear: AnalyserNode }).__ear;
+    const d = new Float32Array(a.fftSize);
+    a.getFloatTimeDomainData(d);
+    return d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  });
+  await expect.poll(peak, { ...SLOW, intervals: [100] }).toBeGreaterThan(0.1);
+});
+
 test('bootjes varen en het veld bloeit', async ({ page }) => {
   await open(page);
   const run = stay(page, 7);
