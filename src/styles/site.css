@@ -65,6 +65,13 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
   --night: #0d0f1a;
@@ -315,6 +322,18 @@ main:focus { outline: none; }
   --panel-ink: #1b2233;
   --lift: #1f3f8f;
 }
+.g-slipmile {
+  --face: 'Barlow Condensed', var(--sans);
+  --btn-w: 700;
+  --btn: #ffc247;
+  --btn-ink: #06080d;
+  --panel: #0e1420;
+  --panel-ink: #f4f1ea;
+  --lift: #ffc247;
+  --rail: #3a4356;
+  --stop: #06080d;
+  --stop-r: 50%;
+}
 .panel { background: var(--panel); color: var(--panel-ink); }
 .g-rocketbike .panel, .panel.g-rocketbike {
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
@@ -374,6 +393,11 @@ main:focus { outline: none; }
 .g-galeglass .btn { border-radius: 10px; font-size: 18px; }
 .w-game .g-galeglass h2 { font-weight: 700; font-size: clamp(32px, 9vw, 42px); color: #ffc857; }
 /* Een kaart met een dubbele bies, zoals in het spel. De naam is gewone inkt: geen Delfts blauw logo. */
+/* Slipmile: schuine letters en een lichtstreep, zoals een achterlicht dat voorbijschiet. */
+.g-slipmile .panel, .panel.g-slipmile { border-radius: 6px; box-shadow: inset 0 3px 0 #ffc247, 0 0 60px rgb(255 194 71 / 0.12); }
+.panel.g-slipmile { overflow: hidden; }
+.g-slipmile .btn { border-radius: 4px; font-size: 22px; font-style: italic; }
+.w-game .g-slipmile h2 { font-weight: 700; font-style: italic; font-size: clamp(38px, 10.5vw, 50px); line-height: 0.95; }
 .g-delft-slide .panel, .panel.g-delft-slide { border: 3px solid #1f3f8f; border-radius: 18px; box-shadow: 0 6px 0 #142a63; }
 .panel.g-delft-slide { overflow: hidden; }
 .g-delft-slide .btn { border-radius: 14px; box-shadow: 0 4px 0 #142a63; font-size: 18px; }
@@ -405,7 +429,7 @@ main:focus { outline: none; }
 .actions .soon { font-size: 15px; }
 @media (min-aspect-ratio: 1/1) {
   .w-game { align-items: center; }
-  .w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass { justify-content: flex-end; }
+  .w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass, .w-slipmile { justify-content: flex-end; }
 }
 .w-mist { align-items: flex-start; color: var(--ink); }
 .w-mist .pixel, .w-studio .pixel { --u: min(7px, 1.65vw); }
@@ -683,6 +707,23 @@ main:focus { outline: none; }
 .g-galeglass :is(.sec, .fair) h2 { font-weight: 700 !important; }
 .g-galeglass .faq details { border-color: #b8893b; }
 
+/* Slipmile: een weg bij nacht. De middenstreep loopt onder de filmpjes door naar beneden. */
+.game.g-slipmile { --sky: linear-gradient(#141b2b, #06080d 900px); --sky-ink: #f4f1ea; }
+.g-slipmile .g-head h1 { font-weight: 700; font-style: italic; font-size: clamp(64px, 19vw, 190px); line-height: 1; margin-block: -0.1em 0.02em; letter-spacing: -0.02em; }
+.game.g-slipmile .clip { border-radius: 6px; box-shadow: 0 0 0 1px #3a4356, 0 30px 80px rgb(0 0 0 / 0.6); }
+.game.g-slipmile .g-hero .clip { margin-top: 36px; box-shadow: 0 -4px 0 #ffc247, 0 0 90px rgb(255 194 71 / 0.16); }
+.g-slipmile .feats { position: relative; }
+@media (min-width: 900px) { .g-slipmile .feats::before { content: ''; position: absolute; inset: 0 auto 0 50%; width: 8px; margin-left: -4px; background: repeating-linear-gradient(#f4f1ea 0 46px, transparent 46px 104px); opacity: 0.16; } }
+.g-slipmile .feat { position: relative; }
+.g-slipmile .feat > div:last-child { background: #0b0f18; padding: 22px 24px 24px; border-left: 4px solid var(--mark, #ffc247); border-radius: 0 6px 6px 0; }
+.g-slipmile .feat:nth-child(2) { --mark: #74e6ff; }
+.g-slipmile .feat:nth-child(3) { --mark: #ff5d47; }
+.g-slipmile .feat h2 { font-weight: 700; font-style: italic; font-size: clamp(34px, 4.6vw, 58px); line-height: 0.95; }
+.g-slipmile .route ol { font-weight: 700; font-style: italic; font-size: 26px; }
+.g-slipmile .strip.is-upright img { border-color: #06080d; border-radius: 28px; outline-color: #3a4356; }
+.g-slipmile :is(.sec, .fair, .route) h2 { font-weight: 700 !important; font-style: italic !important; font-size: clamp(34px, 5vw, 60px) !important; }
+.g-slipmile .faq details { border-color: #3a4356; }
+
 /* Delft Slide: een lichte muur, onderaan een rij tegels op een houten vloer. Elk filmpje is een bord met een deur in zijn eigen kleur. */
 .game.g-delft-slide { --sky: linear-gradient(#f7f1e6, #f3e9d6); --sky-ink: #1b2233; }
 .g-delft-slide { --pol: #1b2233; --eyes: #fffbf3; --word-b: #7a4d00; }
@@ -808,10 +849,10 @@ main:focus { outline: none; }
   .gl .dock .toy { position: absolute; left: calc(100% + 14px); bottom: 0; white-space: nowrap; }
   .sound { padding: 12px; }
   .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass) .dock { margin-right: 28px; }
-  .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass) .dock .toy { left: auto; right: calc(100% + 14px); }
-  .w-game :is(.g-tulip-tide, .g-smashstead, .g-shore-up, .g-galeglass, .g-delft-slide) h2 { font-size: 30px; }
-  :is(.w-tulip-tide, .w-smashstead, .w-shore-up, .w-galeglass, .w-delft-slide) .clip { height: 20svh; }
+  .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass, .w-slipmile) .dock { margin-right: 28px; }
+  .gl :is(.w-snackbar-tycoon, .w-breaklight, .w-bellfall, .w-smashstead, .w-galeglass, .w-slipmile) .dock .toy { left: auto; right: calc(100% + 14px); }
+  .w-game :is(.g-tulip-tide, .g-smashstead, .g-shore-up, .g-galeglass, .g-delft-slide, .g-slipmile) h2 { font-size: 30px; }
+  :is(.w-tulip-tide, .w-smashstead, .w-shore-up, .w-galeglass, .w-delft-slide, .w-slipmile) .clip { height: 20svh; }
   .w-night .lead { margin-top: 12px; font-size: 17px; }
   .gl .w-night .toy { margin-top: 12px; }
 }

@@ -34,7 +34,7 @@ interface Ready {
 /** `dev` toont "In ontwikkeling", `soon` "Binnenkort in de App Store", `live` de badge. Live kan alleen met een link. */
 type Store = { status: 'dev' } | (Ready & { status: 'soon'; storeUrl: string | null }) | (Ready & { status: 'live'; storeUrl: string });
 export type Game = Store & {
-  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide' | 'smashstead' | 'shore-up' | 'galeglass' | 'delft-slide';
+  id: 'rocketbike' | 'snackbar-tycoon' | 'polder-guard' | 'breaklight' | 'fathomglow' | 'bellfall' | 'tulip-tide' | 'smashstead' | 'shore-up' | 'galeglass' | 'delft-slide' | 'slipmile';
   name: string;
   /** Speelbare demo (map in `public/demo/`), of `null`. */
   demo: string | null;
@@ -735,8 +735,10 @@ export const GAMES: Game[] = [
   {
     id: 'smashstead',
     name: 'Smashstead',
-    status: 'dev',
+    status: 'soon',
+    storeUrl: null,
     demo: null,
+    privacyId: 'smashstead',
     genre: { en: 'Demolition and building', nl: 'Slopen en bouwen' },
     schemaGenre: 'Puzzle',
     subtitle: { en: 'Wreck gray, build it bright', nl: 'Sloop grijs, bouw iets moois' },
@@ -787,6 +789,30 @@ export const GAMES: Game[] = [
       { id: 'before', alt: { en: 'The same neighborhood then and now, with a slider in the middle', nl: 'Dezelfde wijk toen en nu, met een schuif in het midden' } },
       { id: 'fair', alt: { en: 'An old Ferris wheel at the fairground has collapsed into a pile of planks', nl: 'Een oud reuzenrad op de kermis is ingestort tot een berg planken' } },
     ],
+    fair: {
+      free: {
+        en: [
+          'Works offline, no lives that run out',
+          'No surprise boxes: you always see what you buy',
+          'Ads never start by themselves during a job or after you lose',
+          'Larger text and less motion, if you like',
+        ],
+        nl: [
+          'Werkt zonder internet, geen levens die opraken',
+          'Geen verrassingsdozen: je ziet altijd wat je koopt',
+          'Reclame start nooit vanzelf tijdens een klus of nadat je verliest',
+          'Grotere tekst en minder beweging als je wilt',
+        ],
+      },
+      buy: {
+        en: 'Smashstead is free. You can buy Golden Bolts, a starter pack and four building sets. Every building and every look can also be earned without paying. Money never buys diesel, tools or a heavier ball.',
+        nl: 'Smashstead is gratis. Je kunt Gouden Bouten, een starterspakket en vier bouwsets kopen. Alle gebouwen en al het uiterlijk zijn ook zonder geld te krijgen. Met geld koop je nooit diesel, gereedschap of een zwaardere kogel.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between jobs are gone.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de klussen.',
+      },
+    },
     faq: [
       {
         q: { en: 'What happens if I hit the neighbors?', nl: 'Wat gebeurt er als ik de buren raak?' },
@@ -796,10 +822,10 @@ export const GAMES: Game[] = [
         },
       },
       {
-        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
         a: {
-          en: 'We do not know yet. We are still making Smashstead. When it is ready, you will read it here.',
-          nl: 'Dat weten we nog niet. We zijn Smashstead nog aan het maken. Is het af, dan lees je het hier.',
+          en: 'Tap “Restore purchases”. You will find it at the bottom of the shop. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat onderaan de winkel. Gebruik hetzelfde Apple-account als waarmee je kocht.',
         },
       },
     ],
@@ -807,12 +833,13 @@ export const GAMES: Game[] = [
   {
     id: 'shore-up',
     name: 'Shore Up',
-    status: 'dev',
+    status: 'soon',
+    storeUrl: null,
     demo: null,
-    noIcon: true,
+    privacyId: 'shoreup',
     genre: { en: 'Sand and water', nl: 'Zand en water' },
     schemaGenre: 'Puzzle',
-    subtitle: { en: 'Keep your castle from the sea', nl: 'Houd de zee bij je kasteel weg' },
+    subtitle: { en: 'Save your sandcastle', nl: 'Red je zandkasteel van het tij' },
     action: {
       en: 'Swipe channels and dams in the sand and steer the water, while the tide comes in toward your castle.',
       nl: 'Veeg geulen en dammen in het zand en stuur het water, terwijl de vloed op je kasteel afkomt.',
@@ -860,6 +887,30 @@ export const GAMES: Game[] = [
       { id: 'ice', alt: { en: 'A beach of black sand in the evening, with ice floes in the water', nl: 'Een strand van zwart zand in de avond, met ijsschotsen in het water' } },
       { id: 'beach', alt: { en: 'Your own beach with the castle, a crab and the beach hut', nl: 'Je eigen strand met het kasteel, een krab en het strandhuisje' } },
     ],
+    fair: {
+      free: {
+        en: [
+          'Works offline, no lives that run out',
+          'No surprise boxes: you always see what you buy',
+          'Ads never start by themselves during a tide or after you lose',
+          'Larger text, if you like',
+        ],
+        nl: [
+          'Werkt zonder internet, geen levens die opraken',
+          'Geen verrassingsdozen: je ziet altijd wat je koopt',
+          'Reclame start nooit vanzelf tijdens een getij of nadat je verliest',
+          'Grotere tekst als je wilt',
+        ],
+      },
+      buy: {
+        en: 'Shore Up is free. You can buy five castle sets, a starter pack, the Summer Pass and Pearls. Everything for sale is for looks: money never gives you stronger sand, a lower wave or a helper.',
+        nl: 'Shore Up is gratis. Je kunt vijf kasteelsets, een starterspakket, de Zomerpas en Parels kopen. Alles wat te koop is, is voor de sier: geld geeft je nooit sterker zand, een lagere golf of een hulpje.',
+      },
+      ads: {
+        en: 'Buy anything and the ads between tides are gone. If you only bought Pearls, they are gone on that device.',
+        nl: 'Wie iets koopt, ziet geen reclame meer tussen de getijden. Kocht je alleen Parels, dan geldt dat op dat toestel.',
+      },
+    },
     faq: [
       {
         q: { en: 'Why does my dam slide away?', nl: 'Waarom zakt mijn dam weg?' },
@@ -869,10 +920,10 @@ export const GAMES: Game[] = [
         },
       },
       {
-        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
         a: {
-          en: 'We do not know yet. We are still making Shore Up. When it is ready, you will read it here.',
-          nl: 'Dat weten we nog niet. We zijn Shore Up nog aan het maken. Is het af, dan lees je het hier.',
+          en: 'Tap “Restore purchases”. You will find it at the bottom of the shop and in Settings. Pearls only exist on your device, so they do not come back. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat onderaan de winkel en in de instellingen. Parels staan alleen op je toestel en komen dus niet terug. Gebruik hetzelfde Apple-account als waarmee je kocht.',
         },
       },
     ],
@@ -880,12 +931,13 @@ export const GAMES: Game[] = [
   {
     id: 'galeglass',
     name: 'Galeglass',
-    status: 'dev',
+    status: 'soon',
+    storeUrl: null,
     demo: null,
-    noIcon: true,
+    privacyId: 'galeglass',
     genre: { en: 'Lighthouse in a storm', nl: 'Vuurtoren in de storm' },
     schemaGenre: 'Strategy',
-    subtitle: { en: 'Keep the light on, bring them home', nl: 'Houd het licht aan, breng ze thuis' },
+    subtitle: { en: 'Lighthouse in the storm', nl: 'Vuurtoren in de storm' },
     action: {
       en: 'Point the light of your lighthouse at the ships and guide them past the rocks, in a storm that grows every hour.',
       nl: 'Richt het licht van je vuurtoren op de schepen en loods ze langs de rotsen, in een storm die elk uur zwaarder wordt.',
@@ -933,6 +985,30 @@ export const GAMES: Game[] = [
       { id: 'flash', alt: { en: 'Lightning lights up the whole sea, with ships close to the harbor', nl: 'Een bliksemflits verlicht de hele zee, met schepen vlak voor de haven' } },
       { id: 'lens', alt: { en: 'The lamp room, where you put prisms in your own lens', nl: 'De lampkamer, waar je prisma’s in je eigen lens zet' } },
     ],
+    fair: {
+      free: {
+        en: [
+          'Works offline, no energy that runs out',
+          'No surprise boxes',
+          'Never an ad during a night',
+          'If your phone closes the game, your night still counts',
+        ],
+        nl: [
+          'Werkt zonder internet, geen energie die opraakt',
+          'Geen verrassingsdozen',
+          'Nooit reclame tijdens een nacht',
+          'Sluit je telefoon het spel, dan telt je nacht toch mee',
+        ],
+      },
+      buy: {
+        en: 'Galeglass is free. You can buy a starter pack, double Brass, a version without ads and new looks. Everything you need to get further is earned by playing.',
+        nl: 'Galeglass is gratis. Je kunt een starterspakket, dubbel Messing, een versie zonder reclame en ander uiterlijk kopen. Alles wat je nodig hebt om verder te komen, verdien je door te spelen.',
+      },
+      ads: {
+        en: 'Any purchase removes the ads between nights.',
+        nl: 'Elke aankoop haalt de reclame tussen de nachten weg.',
+      },
+    },
     faq: [
       {
         q: { en: 'Do I have to steer the light all the time?', nl: 'Moet ik het licht steeds zelf sturen?' },
@@ -942,10 +1018,10 @@ export const GAMES: Game[] = [
         },
       },
       {
-        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        q: { en: 'How do I restore a purchase?', nl: 'Hoe herstel ik een aankoop?' },
         a: {
-          en: 'We do not know yet. We are still making Galeglass. When it is ready, you will read it here.',
-          nl: 'Dat weten we nog niet. We zijn Galeglass nog aan het maken. Is het af, dan lees je het hier.',
+          en: 'Tap “Restore purchases”. You will find it at the bottom of the shop. Use the same Apple Account you bought it with.',
+          nl: 'Tik op “Aankopen herstellen”. Dat staat onderaan de winkel. Gebruik hetzelfde Apple-account als waarmee je kocht.',
         },
       },
     ],
@@ -955,7 +1031,6 @@ export const GAMES: Game[] = [
     name: 'Delft Slide',
     status: 'dev',
     demo: null,
-    noIcon: true,
     genre: { en: 'Sliding puzzle', nl: 'Schuifpuzzel' },
     schemaGenre: 'Puzzle',
     subtitle: { en: 'Slide the tiles, fix up the house', nl: 'Schuif de tegels, knap het huis op' },
@@ -1019,6 +1094,82 @@ export const GAMES: Game[] = [
         a: {
           en: 'We do not know yet. We are still making Delft Slide. When it is ready, you will read it here.',
           nl: 'Dat weten we nog niet. We zijn Delft Slide nog aan het maken. Is het af, dan lees je het hier.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'slipmile',
+    name: 'Slipmile',
+    status: 'dev',
+    demo: null,
+    genre: { en: 'Endless drive', nl: 'Eindeloze autorit' },
+    schemaGenre: 'Racing',
+    subtitle: { en: 'Slipstream across world cities', nl: 'Slipstream door wereldsteden' },
+    action: {
+      en: 'Sit in the slipstream of the car in front, swing out at the last moment and shoot past.',
+      nl: 'Hang in de slipstream van je voorganger, zwenk op het laatste moment uit en schiet erlangs.',
+    },
+    description: {
+      en: 'One road, heavy traffic and your car. Drive through six world cities, from Hong Kong in the rain to Sydney, and build your own car in the garage. How far can you go?',
+      nl: 'Eén weg, druk verkeer en jouw auto. Rijd door zes wereldsteden, van Hongkong in de regen tot Sydney, en bouw in de garage je eigen auto. Hoe ver kom je?',
+    },
+    theme: '#06080d',
+    heroAlt: {
+      en: 'Gameplay: a silver sports car swings out from behind other cars on a wet street in Hong Kong, between neon signs.',
+      nl: 'Spelbeeld: een zilveren sportwagen zwenkt achter andere auto’s vandaan op een natte straat in Hongkong, tussen neonborden.',
+    },
+    clips: [
+      {
+        id: 'sling',
+        title: { en: 'Slipstream, then sling', nl: 'Slipstream, dan slinger' },
+        text: {
+          en: 'Right behind another car you pick up speed. Swing out at the last moment and you get points, a burst of speed and more Flow. Chain your slings and your score counts up to eight times.',
+          nl: 'Vlak achter een ander loopt je vaart op. Zwenk op het laatste moment uit en je krijgt punten, een stoot vaart en meer Flow. Rijg je slingers aan elkaar, dan tellen je punten tot acht keer.',
+        },
+      },
+      {
+        id: 'cities',
+        title: { en: 'Six cities, each its own', nl: 'Zes steden, elk anders' },
+        text: {
+          en: 'Every city has its own light, its own weather and its own traffic. It gets busier as you go, but there is always a way through.',
+          nl: 'Elke stad heeft eigen licht, eigen weer en eigen verkeer. Het wordt steeds drukker, maar er is altijd een weg door.',
+        },
+      },
+      {
+        id: 'garage',
+        title: { en: 'Your own garage', nl: 'Je eigen garage' },
+        text: {
+          en: 'Six original cars, from hot hatch to electric hypercar. Tune engine, grip, brakes and aero, and choose the paint, the rims, the wing and more.',
+          nl: 'Zes eigen auto’s, van hete hatchback tot elektrische hypercar. Stel motor, grip, remmen en aerodynamica af, en kies lak, velgen, vleugel en meer.',
+        },
+      },
+    ],
+    upright: { height: 1748 },
+    shots: [
+      { id: 'night', alt: { en: 'A wet street in Hong Kong at night, with neon signs mirrored in the road', nl: 'Een natte straat in Hongkong bij nacht, met neonborden die in de weg spiegelen' } },
+      { id: 'paris', alt: { en: 'Driving through Paris, between tall houses with balconies', nl: 'Rijden door Parijs, tussen hoge huizen met balkons' } },
+      { id: 'newyork', alt: { en: 'Busy traffic between the tall buildings of New York in the evening sun', nl: 'Druk verkeer tussen de hoge gebouwen van New York in de avondzon' } },
+      { id: 'garage', alt: { en: 'The garage, with a sports car and the parts you can choose', nl: 'De garage, met een sportwagen en de onderdelen die je kunt kiezen' } },
+      { id: 'home', alt: { en: 'The start screen with a hot hatch in Marrakech and the six cities below', nl: 'Het beginscherm met een hatchback in Marrakech en de zes steden eronder' } },
+    ],
+    route: {
+      title: { en: 'Around the world', nl: 'De wereld rond' },
+      stops: { en: ['Hong Kong', 'Paris', 'New York', 'Rio', 'Marrakech', 'Sydney'], nl: ['Hongkong', 'Parijs', 'New York', 'Rio', 'Marrakech', 'Sydney'] },
+    },
+    faq: [
+      {
+        q: { en: 'How do I steer?', nl: 'Hoe stuur ik?' },
+        a: {
+          en: 'With one thumb. You always drive forward, so you only choose your lane. The real game is behind the car in front of you.',
+          nl: 'Met één duim. Je rijdt altijd vooruit, dus je kiest alleen je strook. Het echte spel zit achter de auto voor je.',
+        },
+      },
+      {
+        q: { en: 'When can I play it?', nl: 'Wanneer kan ik het spelen?' },
+        a: {
+          en: 'We do not know yet. We are still making Slipmile. When it is ready, you will read it here.',
+          nl: 'Dat weten we nog niet. We zijn Slipmile nog aan het maken. Is het af, dan lees je het hier.',
         },
       },
     ],

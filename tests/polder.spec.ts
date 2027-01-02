@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../site.config';
 
-interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; sailing: number; open: number; fields: number; drops: number; notes: number; slides: number; fixed: number; wrecked: number; waves: number; moat: number; turns: number; lit: number; calls: number }
+interface State { t: number; day: number; gust: number; towers: number; bikeY: number; held: boolean; hop: number; slimesHit: number; slain: number; chain: number; rescued: number; sailing: number; open: number; fields: number; drops: number; notes: number; slides: number; fixed: number; wrecked: number; waves: number; moat: number; turns: number; lit: number; slings: number; calls: number }
 const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as { __polder: { state(): State } }).__polder.state());
 /** De tests tekenen de polder in software. Op een drukke computer is dat soms maar één beeld per paar tellen: wacht dus ruim. Gaat het snel, dan kost dit niets. */
 const SLOW = { timeout: 60_000 };
@@ -36,7 +36,7 @@ test('scrollen vliegt langs elke wereld', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide', 'mist', 'studio'].entries()) {
+  for (const [i, w] of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide', 'slipmile', 'mist', 'studio'].entries()) {
     await goTo(page, w);
     await expect.poll(async () => Math.abs((await state(page)).t - i - 1), SLOW).toBeLessThan(0.1);
   }
@@ -168,6 +168,16 @@ test('stukken gaan door hun deur en het pand knapt op', async ({ page }) => {
   expect(after.fixed).toBeGreaterThan(before.fixed);
 });
 
+test('jouw auto zwenkt uit en haalt in', async ({ page }) => {
+  await open(page);
+  const city = stay(page, 12);
+  await city(0);
+  const before = await state(page);
+  await press(page, '.w-slipmile .toy');
+  await city(2.5);
+  expect((await state(page)).slings).toBeGreaterThan(before.slings);
+});
+
 test('de dijk blijft staan als de molens schieten', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.text().includes('INVALID_OPERATION') && errors.push(m.text()));
@@ -182,7 +192,7 @@ test('de dijk blijft staan als de molens schieten', async ({ page }) => {
 
 test('paneel en speelknop passen in beeld', async ({ page }) => {
   await open(page);
-  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide']) {
+  for (const w of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide', 'slipmile']) {
     await goTo(page, w);
     for (const s of [`.w-${w} .panel`, `.w-${w} .toy`]) {
       const b = await page.locator(s).boundingBox();
@@ -209,8 +219,8 @@ test.describe('zonder JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('alles leesbaar, met een beeld per wereld', async ({ page }) => {
     await page.goto(SITE.base);
-    await expect(page.locator('.still img')).toHaveCount(14);
-    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
+    await expect(page.locator('.still img')).toHaveCount(15);
+    for (const g of ['rocketbike', 'snackbar-tycoon', 'polder-guard', 'breaklight', 'fathomglow', 'bellfall', 'tulip-tide', 'smashstead', 'shore-up', 'galeglass', 'delft-slide', 'slipmile']) await expect(page.locator(`.w-${g} a.btn`)).toBeVisible();
     await expect(page.locator('.toy').first()).toBeHidden();
   });
 });

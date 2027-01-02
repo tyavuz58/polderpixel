@@ -43,6 +43,7 @@ const FACE = {
   'shore-up': ['grandstander/files/grandstander@800', '#0E5A73', '#FDFBF4', 'linear-gradient(#F3E0B4,#EBD3A0 60%,#D9B983)', '#4A3B6B'],
   galeglass: ['zilla-slab/files/zilla-slab@700', '#FFC857', '#B8893B', 'conic-gradient(from 96deg at -2% 60px,#5A4A2C,#1D2A30 26deg,#0B1B2B 32deg)', '#EAF4F4'],
   'delft-slide': ['fraunces/files/fraunces@700', '#1B2233', '#1F3F8F', 'linear-gradient(#F7F1E6 62%,#B98A5C 62%,#AE8052)', '#1B2233'],
+  slipmile: ['barlow-condensed/files/barlow-condensed@700i', '#F4F1EA', '#06080D', 'linear-gradient(100deg,#06080D 55%,#1B2436 55% 56%,#FFC247 56% 57%,#0E1420 57%)', '#FFC247'],
   breaklight: ['titan-one/files/titan-one', '#B6FF2E', '#0D0717', 'radial-gradient(circle at 80% 10%,#5B2BD6,#2E1C5C 45%,#1A1030)', '#E8E6F5'],
   'polder-guard': ['bree-serif/files/bree-serif', '#FFF6DD', '#12384A', 'linear-gradient(#12384A,#1E8C93)', '#FFF6DD'],
 };
@@ -54,13 +55,15 @@ const only = process.argv.slice(2);
 for (const g of GAMES.filter((x) => !only.length || only.includes(x.id)))
   for (const lang of ['en', 'nl']) {
     const [font, ink, edge, bg, sub] = FACE[g.id];
-    // Achter een @ staat het gewicht van de letter (standaard 400).
-    const [face, weight = '400'] = font.split('@');
-    await page.setContent(`<style>@font-face{font-family:T;font-weight:${weight};src:url(${b64(`node_modules/@fontsource/${face}-latin-${weight}-normal.woff2`, 'font/woff2')})}
+    // Achter een @ staat het gewicht van de letter (standaard 400), met een i voor cursief.
+    const [face, cut = '400'] = font.split('@');
+    const weight = cut.replace('i', '');
+    const slope = cut.endsWith('i') ? 'italic' : 'normal';
+    await page.setContent(`<style>@font-face{font-family:T;font-weight:${weight};font-style:${slope};src:url(${b64(`node_modules/@fontsource/${face}-latin-${weight}-${slope}.woff2`, 'font/woff2')})}
       @font-face{font-family:S;src:url(${sans});font-weight:400 700}
       *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:${bg};overflow:hidden;position:relative}
       .i{position:absolute;left:56px;top:44px;width:132px;border-radius:29px}
-      h1{position:absolute;left:216px;top:46px;font:${weight} 78px/1 T;color:${ink};white-space:nowrap}
+      h1{position:absolute;left:216px;top:46px;font:${slope} ${weight} 78px/1 T;color:${ink};white-space:nowrap}
       p{position:absolute;left:218px;top:134px;font:600 32px/1.2 S;color:${sub}}
       .s{position:absolute;left:56px;top:212px;width:1088px;border:6px solid ${g.id === 'snackbar-tycoon' ? ink : edge};border-radius:${g.id === 'rocketbike' ? 0 : 16}px}</style>
       ${g.noIcon ? '<style>h1,p{left:58px}</style>' : `<img class="i" src="${b64(`${P}${g.id}-icon.png`, 'image/png')}">`}<h1>${g.name}</h1><p>${g.subtitle[lang]}</p>
